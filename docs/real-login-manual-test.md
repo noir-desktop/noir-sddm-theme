@@ -1,0 +1,61 @@
+# Real login manual test
+
+The automated suite proves the login state machine with a fake backend.
+Only a real SDDM session proves that `sddm.login` accepts the password
+and opens the desktop. Run these steps yourself, with a TTY at hand.
+
+## Recovery
+
+Warning: if the greeter breaks, the graphical session may not come back
+on its own. Before changing anything, switch to a TTY with Ctrl+Alt+F3
+and log in there, so you always have a shell.
+
+Find the file that defines the current theme:
+
+```sh
+grep -rn Current /etc/sddm.conf /etc/sddm.conf.d
+```
+
+Today that value is `sddm-astronaut-theme`. To go back to it, set
+`Current=` to that value in the same file and restart SDDM:
+
+```sh
+sudo systemctl restart sddm
+```
+
+The behavior of SDDM with a broken theme was not verified, so treat
+every step below as potentially leaving you without a greeter, and keep
+the TTY open until the real theme proves it logs in.
+
+## Manual install
+
+This is a provisional install. Sprint 3 replaces it with `install.sh`.
+Copy only the runtime files, never `tests` or `docs`:
+
+```sh
+sudo mkdir -p /usr/share/sddm/themes/noir
+sudo cp metadata.desktop theme.conf Main.qml /usr/share/sddm/themes/noir/
+sudo cp -r Components Fonts Assets Backgrounds /usr/share/sddm/themes/noir/
+```
+
+Point SDDM at the copy without removing the astronaut theme. Edit the
+same file found by the `grep` in Recovery, or create
+`/etc/sddm.conf.d/theme.conf` with:
+
+```ini
+[Theme]
+Current=noir
+```
+
+Use `pkexec` or `sudo` for the edit. To see the greeter, log out of the
+current session instead of restarting SDDM.
+
+## Checks
+
+| Step | Expected | Result | Notes |
+| --- | --- | --- | --- |
+| Type the correct password and confirm | The session SDDM remembers opens (the last one used; the session picker arrives with the `session-selector` plan) | TODO |  |
+| Type a wrong password and confirm | The error shows, the field is cleared, and focus stays in the field | TODO |  |
+| Press Enter with the field empty | Nothing happens, no login call | TODO |  |
+| Fail three times, then type the correct password | The session opens | TODO |  |
+| Confirm and watch the field while SDDM verifies | The field stays disabled until SDDM answers | TODO |  |
