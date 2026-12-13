@@ -43,7 +43,7 @@ sddm-greeter-qt6 --test-mode --theme "$PWD"
 
 ## Usage
 
-The theme has no commands. You configure it in `theme.conf` inside the installed folder:
+You configure the theme in `theme.conf` inside the installed folder. The installer has its own flags, listed below:
 
 | Key | Default | Effect |
 | --- | --- | --- |
@@ -56,6 +56,27 @@ An image that does not load falls back to a solid `#0B0B0C`. To pin a wallpaper 
 [General]
 Background=noir-honeycomb.png
 ```
+
+### Your own background
+
+```bash
+sudo ./install.sh --background ~/Pictures/wall.png
+```
+
+The installer fits the image inside 3840x2160, flattens any transparency over `#0B0B0C`, strips its metadata, and pins it through `theme.conf.user` next to the installed `theme.conf`. A large PNG becomes a JPEG to stay within 1 MB; when not even quality 60 fits, the installer fails with code 1 and installs nothing. To return to the random pick, delete the installed `theme.conf.user` or set `Background=random` in it. A later `--background` only replaces the `Background=` line and keeps the other keys.
+
+### Installer flags
+
+| Flag | Default | Effect |
+| --- | --- | --- |
+| `--background <image>` | none | Install the image as the fixed background, as above |
+| `--dry-run`, `-n` | off | Print what would change and change nothing |
+| `--destdir <dir>` | none (real `/`) | Prepend `dir` to both destinations, for packaging and tests |
+| `--max-bytes <n>` | 1048576 | Largest background file in bytes |
+| `--help`, `-h` | off | Print the help and exit |
+| `--version`, `-V` | off | Print the theme version and exit |
+
+Exit codes: 0 for success, 1 for a failed operation, 2 for a usage error.
 
 The nine wallpapers are generated with [noir-wallpaper-gen](https://github.com/noir-desktop/noir-wallpaper-gen) in the Terminal Noir palette. See [Backgrounds/README.md](Backgrounds/README.md) for the commands. The theme fills the screen with `PreserveAspectCrop`, so any proportion works. Each wallpaper keeps a calm, empty area in the middle, so the text stays readable.
 
@@ -76,12 +97,20 @@ How SDDM behaves with a broken theme is not verified here, so keep the TTY open 
 
 ## Security
 
+The theme (runs in the greeter):
+
 - **Password:** it goes only to `sddm.login`, SDDM's own authentication call. The theme never logs it, writes it to disk or sends it anywhere, and clears the field after a failed or accepted attempt.
 - **Network:** the theme makes no network calls. A source search finds no URL fetch, socket or external open in the QML or JavaScript.
 - **Commands:** it runs no commands. Power off, restart and suspend are SDDM calls (`powerOff`, `reboot`, `suspend`). They ask for no confirmation, so one stray click on power off ends the session.
 - **Files:** it reads only its own folder (font, icons, wallpapers, config) and your photo, from the path SDDM gives for your user or from `/var/lib/AccountsService/icons/<user>`.
-- **Root:** the install steps need root to write to `/usr/share/sddm/themes` and `/etc/sddm.conf.d`. The theme itself runs as the `sddm` user.
-- **Limitation:** it is an alpha written by one person and has had no external audit.
+- **Root:** the theme itself runs as the `sddm` user and needs no root.
+
+The installer (runs once):
+
+- **Root:** it needs root only to write under `/usr/share/sddm/themes` and `/etc/sddm.conf.d`. It never calls `sudo` itself.
+- **Commands:** it runs `magick` only on the `--background` image, passed as an absolute path with no shell in between. A source search finds no `eval`, no `sh -c` and no network call in `install.sh`.
+- **Files:** it keeps `theme.conf.bak` next to the first SDDM file it changes, created only the first time.
+- **Limitation:** both are an alpha written by one person and have had no external audit. To report a problem, open a GitHub issue without pasting passwords or logs with secrets.
 
 ## Development
 
