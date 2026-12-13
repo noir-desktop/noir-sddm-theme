@@ -2,3 +2,5 @@ module Components
 singleton Theme 1.0 Theme.qml
 LoginController 1.0 LoginController.qml
 SessionPill 1.0 SessionPill.qml
+PowerButton 1.0 PowerButton.qml
+PowerBar 1.0 PowerBar.qml
