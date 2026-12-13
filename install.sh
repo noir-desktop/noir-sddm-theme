@@ -146,4 +146,96 @@ if [ "$dry_run" -eq 1 ]; then
     exit 0
 fi
 
-exit 0
+writable_ancestor() {
+    local p="$1"
+    while [ ! -e "$p" ]; do
+        p="$(dirname "$p")"
+    done
+    [ -w "$p" ]
+}
+
+for target in "$theme_dir" "$conf_file"; do
+    if ! writable_ancestor "$target"; then
+        printf '%s: error: %s is not writable; run it with sudo\n' "$PROG" "$target" >&2
+        exit 1
+    fi
+done
+
+copy_runtime_file() {
+    local rel="$1"
+    local dest="$theme_dir/$rel"
+    install -d -m 0755 "$(dirname "$dest")"
+    local tmp="$dest.tmp$$"
+    install -m 0644 "$SCRIPT_DIR/$rel" "$tmp"
+    mv "$tmp" "$dest"
+}
+
+for f in metadata.desktop theme.conf Main.qml LICENSE; do
+    copy_runtime_file "$f"
+done
+for f in "$SCRIPT_DIR"/Components/* "$SCRIPT_DIR"/Fonts/* "$SCRIPT_DIR"/Assets/icons/* "$SCRIPT_DIR"/Backgrounds/*.png; do
+    [ -e "$f" ] || continue
+    copy_runtime_file "${f#"$SCRIPT_DIR"/}"
+done
+
+set_sddm_current() {
+    install -d -m 0755 "$(dirname "$conf_file")"
+    if [ ! -e "$conf_file" ]; then
+        printf '[Theme]\nCurrent=noir\n' >"$conf_file"
+        chmod 0644 "$conf_file"
+        return 0
+    fi
+    local tmp_conf="$conf_file.tmp$$"
+    awk '
+        /^[[:space:]]*\[.*\][[:space:]]*$/ {
+            if (need) { print "Current=noir"; done = 1; need = 0 }
+            if (!seen && $0 ~ /^[[:space:]]*\[Theme\][[:space:]]*$/) {
+                seen = 1; in_first = 1; print; need = 1; next
+            }
+            in_first = 0; print; next
+        }
+        need {
+            need = 0
+            print "Current=noir"; done = 1
+            if ($0 !~ /^[[:space:]]*Current[[:space:]]*=/) { print }
+            next
+        }
+        in_first && !done && /^[[:space:]]*Current[[:space:]]*=/ {
+            print "Current=noir"; done = 1; next
+        }
+        { print }
+        END {
+            if (need) { print "Current=noir" }
+            else if (!seen) { print "[Theme]"; print "Current=noir" }
+            else if (!done) { print "Current=noir" }
+        }
+    ' "$conf_file" >"$tmp_conf"
+    if ! cmp -s "$conf_file" "$tmp_conf"; then
+        if [ ! -e "$conf_file.bak" ]; then
+            cp -p "$conf_file" "$conf_file.bak"
+        fi
+        mv "$tmp_conf" "$conf_file"
+    else
+        rm -f "$tmp_conf"
+    fi
+}
+
+warn_other_current() {
+    local f line val
+    for f in "$destdir/etc/sddm.conf" "$destdir"/etc/sddm.conf.d/*.conf "$destdir"/usr/lib/sddm/sddm.conf.d/*.conf; do
+        [ -e "$f" ] || continue
+        [ "$f" = "$conf_file" ] && continue
+        case "$f" in *.bak) continue ;; esac
+        line="$(grep -E '^[[:space:]]*Current[[:space:]]*=' "$f" | head -n 1 || true)"
+        [ -n "$line" ] || continue
+        val="$(printf '%s' "$line" | sed 's/^[^=]*=//;s/^[[:space:]]*//;s/[[:space:]]*$//')"
+        if [ "$val" != "noir" ]; then
+            printf '%s: warning: %s sets Current=%s, which may override Current=noir\n' "$PROG" "$f" "$val" >&2
+        fi
+    done
+}
+
+set_sddm_current
+warn_other_current
+
+printf 'installed: %s\n' "$theme_dir"
