@@ -1,35 +1,11 @@
 import QtQuick
+import "Components"
 
 Rectangle {
     id: root
-    color: "#0B0B0C"
+    color: Theme.background
 
-    FontLoader {
-        id: interRegular
-        source: "Fonts/Inter-Regular.ttf"
-    }
-
-    FontLoader {
-        id: interMedium
-        source: "Fonts/Inter-Medium.ttf"
-    }
-
-    FontLoader {
-        id: interSemiBold
-        source: "Fonts/Inter-SemiBold.ttf"
-    }
-
-    FontLoader {
-        id: interBold
-        source: "Fonts/Inter-Bold.ttf"
-    }
-
-    Text {
+    Clock {
         anchors.centerIn: parent
-        text: "Noir"
-        color: "#F4F4F5"
-        font.family: "Inter"
-        font.weight: 700
-        font.pixelSize: 48
     }
 }
