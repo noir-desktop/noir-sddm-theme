@@ -13,6 +13,8 @@ Row {
 
     property Item firstButton: null
     property Item lastButton: null
+    property Item nextTabItem: null
+    property Item prevTabItem: null
 
     function trigger(id) {
         if (id === "poweroff") {
@@ -37,6 +39,8 @@ Row {
             iconName: modelData.icon
             label: modelData.label
             enabled: modelData.enabled
+            KeyNavigation.tab: index === buttons.count - 1 ? root.nextTabItem : null
+            KeyNavigation.backtab: index === 0 ? root.prevTabItem : null
             onClicked: {
                 if (modelData.enabled) {
                     root.trigger(modelData.id)

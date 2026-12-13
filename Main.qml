@@ -57,10 +57,23 @@ Rectangle {
             busy: loginController.busy
             errorText: loginController.errorText
             nextTabItem: sessionPill
+            prevTabItem: powerBar.lastButton
             onAccepted: function(typed) {
                 loginController.attempt(typed)
             }
         }
+    }
+
+    PowerBar {
+        id: powerBar
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: Theme.edge
+        visible: root.isPrimary
+        nextTabItem: password.inputItem
+        prevTabItem: sessionPill
+        // qmllint disable unqualified
+        backend: sddm
     }
 
     SessionPill {
@@ -69,6 +82,7 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.margins: Theme.edge
         visible: root.isPrimary
+        KeyNavigation.tab: powerBar.firstButton
         KeyNavigation.backtab: password.inputItem
         // qmllint disable unqualified
         model: sessionModel

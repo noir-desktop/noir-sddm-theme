@@ -64,3 +64,8 @@ current session instead of restarting SDDM.
 | Log out or reboot and look at the pill again | It shows the last session used | TODO |  |
 | Press Tab from the password field | Focus moves to the session pill | TODO |  |
 | Open the menu and press Esc | The menu closes without changing the session | TODO |  |
+| Press Tab repeatedly from the password field | Focus goes password, session, power off, restart, suspend, then back to password | TODO |  |
+| Choose power off | The machine powers off without asking for a password (this ends the session on this machine) | TODO |  |
+| Choose restart | The machine restarts without asking for a password (this ends the session on this machine) | TODO |  |
+| Choose suspend | The machine suspends without asking for a password (this ends the session on this machine) | TODO |  |
+| Look at a button whose capability SDDM denies | The button shows disabled and does nothing | TODO |  |

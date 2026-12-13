@@ -14,6 +14,7 @@ Item {
     property alias text: field.text
     property alias inputItem: field
     property Item nextTabItem: null
+    property Item prevTabItem: null
     readonly property alias errorLineItem: errorLine
     readonly property bool submittable: SubmitLogic.canSubmit(field.text, root.busy)
 
@@ -42,6 +43,7 @@ Item {
         anchors.right: parent.right
         height: Theme.fieldHeight
         KeyNavigation.tab: root.nextTabItem
+        KeyNavigation.backtab: root.prevTabItem
         enabled: !root.busy
         echoMode: TextInput.Password
         placeholderText: "Password"
