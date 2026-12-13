@@ -2,14 +2,33 @@ import QtQuick
 import QtQuick.Window
 import "Components"
 import "Components/screen.js" as ScreenLogic
+import "Components/wallpaper.js" as Wallpaper
 
 Rectangle {
     id: root
     color: Theme.background
 
+    // qmllint disable unqualified
+    readonly property string backgroundName: Wallpaper.pickWallpaper(Wallpaper.parseList(config.Backgrounds), config.Background, Math.random())
     // qmllint disable missing-property
     readonly property string primaryName: Qt.application.screens.length > 0 ? Qt.application.screens[0].name : ""
     readonly property bool isPrimary: ScreenLogic.isPrimaryScreen(Screen.name, root.primaryName)
+
+    Image {
+        id: backdrop
+        anchors.fill: parent
+        source: root.backgroundName === "" ? "" : "Backgrounds/" + root.backgroundName
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        visible: status !== Image.Error && root.backgroundName !== ""
+    }
+
+    Rectangle {
+        id: dim
+        anchors.fill: parent
+        color: Theme.background
+        opacity: 0.78
+    }
 
     Column {
         id: column
