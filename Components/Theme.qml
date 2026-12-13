@@ -23,6 +23,7 @@ Item {
     // Shapes and spacing
     readonly property int radiusFull: 9999
     readonly property int radiusCard: 12
+    readonly property int edge: 32
     readonly property int gap: 16
     readonly property int gapAboveAvatar: 24
 

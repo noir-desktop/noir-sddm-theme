@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Window
 import "Components"
 import "Components/screen.js" as ScreenLogic
+import "Components/sessions.js" as SessionLogic
 import "Components/wallpaper.js" as Wallpaper
 
 Rectangle {
@@ -55,10 +56,22 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             busy: loginController.busy
             errorText: loginController.errorText
+            nextTabItem: sessionPill
             onAccepted: function(typed) {
                 loginController.attempt(typed)
             }
         }
+    }
+
+    SessionPill {
+        id: sessionPill
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        anchors.margins: Theme.edge
+        visible: root.isPrimary
+        KeyNavigation.backtab: password.inputItem
+        // qmllint disable unqualified
+        model: sessionModel
     }
 
     LoginController {
@@ -66,12 +79,15 @@ Rectangle {
         // qmllint disable unqualified
         backend: sddm
         userName: avatar.userName
-        // qmllint disable unqualified
-        sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
+        sessionIndex: sessionPill.currentIndex
         onSucceeded: password.text = ""
     }
 
     Component.onCompleted: {
+        // qmllint disable unqualified
+        if (typeof sessionModel !== "undefined") {
+            sessionPill.currentIndex = SessionLogic.clampIndex(sessionModel.lastIndex, sessionPill.count)
+        }
         if (root.isPrimary) {
             password.focusField()
         }

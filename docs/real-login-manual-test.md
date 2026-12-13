@@ -59,3 +59,8 @@ current session instead of restarting SDDM.
 | Press Enter with the field empty | Nothing happens, no login call | TODO |  |
 | Fail three times, then type the correct password | The session opens | TODO |  |
 | Confirm and watch the field while SDDM verifies | The field stays disabled until SDDM answers | TODO |  |
+| Look at the bottom-left pill | It lists `niri` and `umbriel` | TODO |  |
+| Pick `umbriel` and enter | The Umbriel session opens (or record that it does not start from SDDM, EC-002) | TODO |  |
+| Log out or reboot and look at the pill again | It shows the last session used | TODO |  |
+| Press Tab from the password field | Focus moves to the session pill | TODO |  |
+| Open the menu and press Esc | The menu closes without changing the session | TODO |  |

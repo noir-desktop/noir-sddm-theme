@@ -13,6 +13,7 @@ Item {
     property string errorText: ""
     property alias text: field.text
     property alias inputItem: field
+    property Item nextTabItem: null
     readonly property alias errorLineItem: errorLine
     readonly property bool submittable: SubmitLogic.canSubmit(field.text, root.busy)
 
@@ -40,6 +41,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         height: Theme.fieldHeight
+        KeyNavigation.tab: root.nextTabItem
         enabled: !root.busy
         echoMode: TextInput.Password
         placeholderText: "Password"
@@ -69,6 +71,7 @@ Item {
         anchors.right: parent.right
         anchors.rightMargin: 6
         anchors.verticalCenter: field.verticalCenter
+        focusPolicy: Qt.NoFocus
         enabled: root.submittable
         opacity: enabled && hovered ? 0.85 : 1.0
         Accessible.name: "Sign in"
