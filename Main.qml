@@ -21,5 +21,12 @@ Rectangle {
         Avatar {
             anchors.horizontalCenter: parent.horizontalCenter
         }
+
+        PasswordField {
+            id: password
+            anchors.horizontalCenter: parent.horizontalCenter
+        }
     }
+
+    Component.onCompleted: password.focusField()
 }
