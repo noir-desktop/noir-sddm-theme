@@ -2,7 +2,7 @@
 
 A dark, minimal SDDM login theme in QML that matches the Noir Desktop lock screen.
 
-> **Status: alpha.** The greeter renders, signs in, picks the session and offers power actions, and the automated suite passes. The real-login checklist in [docs/real-login-manual-test.md](docs/real-login-manual-test.md) is not signed off yet, and there is no installer. Keep a TTY open when you try it.
+> **Status: alpha.** The installer and the greeter pass their automated tests. The real-login checklist in [docs/real-login-manual-test.md](docs/real-login-manual-test.md) is not signed off yet. Keep a TTY open when you try it.
 
 ![noir-sddm-theme running: a dark wallpaper, large clock, date, avatar, name, password field, session pill and three power buttons](docs/screenshot.png)
 
@@ -25,30 +25,15 @@ It is built for the [Noir Desktop](https://github.com/noir-desktop) setup. It ta
 
 ## Install
 
-Requires SDDM 0.21 with the Qt 6 greeter. There is no installer yet, so install by hand. **First open a second TTY with `Ctrl+Alt+F3` and log in there**, so you can recover (see [Recovery](#recovery)).
+Requires SDDM 0.21 with the Qt 6 greeter, `bash` 4 or newer, and the `magick` binary from ImageMagick (the `imagemagick` package on Arch; only needed for `--background`). **First open a second TTY with `Ctrl+Alt+F3` and log in there**, so you can recover (see [Recovery](#recovery)).
 
 ```bash
 git clone https://github.com/noir-desktop/noir-sddm-theme
 cd noir-sddm-theme
-sudo mkdir -p /usr/share/sddm/themes/noir
-sudo cp metadata.desktop theme.conf Main.qml /usr/share/sddm/themes/noir/
-sudo cp -r Components Fonts Assets Backgrounds /usr/share/sddm/themes/noir/
+sudo ./install.sh
 ```
 
-Then point SDDM at the theme. Find the file that sets the current theme:
-
-```bash
-grep -rn Current /etc/sddm.conf /etc/sddm.conf.d
-```
-
-Set `Current=noir` in that file, or create `/etc/sddm.conf.d/theme.conf` with:
-
-```ini
-[Theme]
-Current=noir
-```
-
-Log out to see the greeter. The copy does not remove any other theme. Do not set `InputMethod=qtvirtualkeyboard` in the SDDM config: it opens a large on-screen keyboard over the greeter.
+Log out to see the greeter. The installer copies the theme to `/usr/share/sddm/themes/noir`, points SDDM at it in `/etc/sddm.conf.d/theme.conf`, and leaves every other theme installed. Do not set `InputMethod=qtvirtualkeyboard` in the SDDM config: it opens a large on-screen keyboard over the greeter.
 
 To preview the theme in a window without logging out:
 
@@ -84,6 +69,8 @@ If the greeter does not appear or you cannot log in:
 2. Find the file that sets the theme with `grep -rn Current /etc/sddm.conf /etc/sddm.conf.d`.
 3. Change `Current=` back to your previous theme, for example `sddm-astronaut-theme`.
 4. Restart SDDM with `sudo systemctl restart sddm`.
+
+The installer keeps a copy of the first file it changes as `theme.conf.bak`, next to the changed file, created only the first time. It also warns on stderr when another SDDM file sets `Current=` to something else, since that file may win over the new setting.
 
 How SDDM behaves with a broken theme is not verified here, so keep the TTY open until the theme has logged you in once.
 
