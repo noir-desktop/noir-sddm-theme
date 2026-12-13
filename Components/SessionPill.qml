@@ -190,7 +190,7 @@ Item {
                     width: menuColumn.width - 8
                     height: 44
                     radius: 8
-                    color: rowMouse.containsMouse ? Theme.border : "transparent"
+                    color: (rowMouse.containsMouse || index === root.highlightIndex) ? Theme.border : "transparent"
 
                     Text {
                         anchors.centerIn: parent
