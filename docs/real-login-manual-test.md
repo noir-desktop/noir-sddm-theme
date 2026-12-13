@@ -54,6 +54,19 @@ Do not add `[General] InputMethod=qtvirtualkeyboard` (or any other input
 method) to the SDDM configuration: it opens a large on-screen keyboard
 over the greeter. Leave the input method unset.
 
+## install.sh
+
+The installer replaces the manual steps above with one command. It never
+calls `sudo` itself, so run it with `sudo`. It never removes another theme.
+
+| Step | Expected | Result | Notes |
+| --- | --- | --- | --- |
+| Run `sudo ./install.sh` | Installs without errors and leaves the astronaut theme installed | TODO |  |
+| Log out and look at the greeter | The Noir theme shows instead of the previous theme | TODO |  |
+| Run `sudo ./install.sh --background <image>` and log out | The greeter shows the image with no blur and no darkening | TODO |  |
+| Look at the greeter on the ultrawide monitor | It fills the native resolution (DoD 6) | TODO |  |
+| Run `sudo ./install.sh` again | Nothing changes (same file hashes as the first install) | TODO |  |
+
 ## Checks
 
 | Step | Expected | Result | Notes |
