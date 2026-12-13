@@ -8,11 +8,11 @@ A dark, minimal SDDM login theme in QML that matches the Noir Desktop lock scree
 
 ## Why
 
-If you run Niri or Umbriel with a Noir desktop, the first screen after boot is the SDDM theme, and it usually does not match the rest. The popular `sddm-astronaut-theme` is large, with video backgrounds, a virtual keyboard and many variants. It is also GPLv3+, and it looks nothing like a calm Noir desktop. Switching between two sessions, such as `niri` and `umbriel`, means editing the SDDM config by hand.
+If you run Niri or Umbriel with a Noir desktop, the first screen after boot is the SDDM theme. It usually does not match the rest. The popular `sddm-astronaut-theme` is large, with video backgrounds, a virtual keyboard and many variants. It is also GPLv3+, and it looks nothing like a calm Noir desktop. Switching between two sessions, such as `niri` and `umbriel`, means editing the SDDM config by hand.
 
 noir-sddm-theme shows only what a login needs: the clock, the date, your photo, your name, a password field, a session picker and power buttons. It is MIT licensed and stays inside its own folder.
 
-It is built for the [Noir Desktop](https://github.com/noir-desktop) setup. It targets SDDM 0.21 with a Qt 6 greeter and is tested with Qt 6.12.
+It targets the [Noir Desktop](https://github.com/noir-desktop) setup with SDDM 0.21, a Qt 6 greeter, and Qt 6.12 in tests.
 
 ## Features
 
@@ -25,7 +25,7 @@ It is built for the [Noir Desktop](https://github.com/noir-desktop) setup. It ta
 
 ## Install
 
-Requires SDDM 0.21 with the Qt 6 greeter, `bash` 4 or newer, and the `magick` binary from ImageMagick (the `imagemagick` package on Arch; only needed for `--background`). **First open a second TTY with `Ctrl+Alt+F3` and log in there**, so you can recover (see [Recovery](#recovery)).
+Requires SDDM 0.21 with the Qt 6 greeter and `bash` 4 or newer. For `--background`, it also needs the `magick` binary from ImageMagick (the `imagemagick` package on Arch). **First open a second TTY with `Ctrl+Alt+F3` and log in there**, so you can recover (see [Recovery](#recovery)).
 
 ```bash
 git clone https://github.com/noir-desktop/noir-sddm-theme
@@ -63,7 +63,7 @@ Background=noir-honeycomb.png
 sudo ./install.sh --background ~/Pictures/wall.png
 ```
 
-The installer fits the image inside 3840x2160, flattens any transparency over `#0B0B0C`, strips its metadata, and pins it through `theme.conf.user` next to the installed `theme.conf`. A large PNG becomes a JPEG to stay within 1 MB; when not even quality 60 fits, the installer fails with code 1 and installs nothing. To return to the random pick, delete the installed `theme.conf.user` or set `Background=random` in it. A later `--background` only replaces the `Background=` line and keeps the other keys.
+The installer fits the image inside 3840x2160 and flattens transparency over `#0B0B0C`. It strips metadata and pins the file in `theme.conf.user`. A large PNG becomes a JPEG to stay within 1 MB. When not even quality 60 fits, the installer fails with code 1 and installs nothing. To return to the random pick, delete the installed `theme.conf.user` or set `Background=random` in it. A later `--background` only replaces the `Background=` line and keeps the other keys.
 
 ### Installer flags
 
@@ -78,7 +78,7 @@ The installer fits the image inside 3840x2160, flattens any transparency over `#
 
 Exit codes: 0 for success, 1 for a failed operation, 2 for a usage error.
 
-The nine wallpapers are generated with [noir-wallpaper-gen](https://github.com/noir-desktop/noir-wallpaper-gen) in the Terminal Noir palette. See [Backgrounds/README.md](Backgrounds/README.md) for the commands. The theme fills the screen with `PreserveAspectCrop`, so any proportion works. Each wallpaper keeps a calm, empty area in the middle, so the text stays readable.
+[noir-wallpaper-gen](https://github.com/noir-desktop/noir-wallpaper-gen) generates the nine wallpapers in the Terminal Noir palette. See [Backgrounds/README.md](Backgrounds/README.md) for the commands. The theme fills the screen with `PreserveAspectCrop`, so any proportion works. Each wallpaper keeps a calm, empty area in the middle, so the text stays readable.
 
 On a multi-monitor setup, only the primary monitor shows the login column. The other monitors show the background.
 
