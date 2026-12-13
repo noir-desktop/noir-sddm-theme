@@ -57,7 +57,7 @@ Rectangle {
             busy: loginController.busy
             errorText: loginController.errorText
             nextTabItem: sessionPill
-            prevTabItem: powerBar.lastButton
+            prevTabItem: powerBar.lastButton ? powerBar.lastButton : sessionPill
             onAccepted: function(typed) {
                 loginController.attempt(typed)
             }
@@ -82,7 +82,7 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.margins: Theme.edge
         visible: root.isPrimary
-        KeyNavigation.tab: powerBar.firstButton
+        KeyNavigation.tab: powerBar.firstButton ? powerBar.firstButton : password.inputItem
         KeyNavigation.backtab: password.inputItem
         // qmllint disable unqualified
         model: sessionModel

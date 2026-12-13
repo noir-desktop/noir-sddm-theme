@@ -130,4 +130,52 @@ TestCase {
         compare(suspend.width, 36)
         win.destroy()
     }
+
+    Component {
+        id: cycleStageFactory
+        Window {
+            visible: true
+            width: 400
+            height: 200
+            property alias beforeItem: beforeItem
+            property alias afterItem: afterItem
+            property alias bar: bar
+            Item {
+                id: beforeItem
+                activeFocusOnTab: true
+                KeyNavigation.tab: bar.firstButton ? bar.firstButton : afterItem
+            }
+            PowerBar {
+                id: bar
+                anchors.centerIn: parent
+                nextTabItem: afterItem
+                prevTabItem: beforeItem
+            }
+            Item {
+                id: afterItem
+                activeFocusOnTab: true
+                KeyNavigation.backtab: bar.lastButton ? bar.lastButton : beforeItem
+            }
+        }
+    }
+
+    function test_tab_and_backtab_exit_bar_when_edge_buttons_disabled() {
+        resetFake(false, true, false)
+        var win = cycleStageFactory.createObject(null, {})
+        verify(win !== null)
+        win.bar.backend = fake
+        activate(win)
+        var reboot = buttonFor(win, "reboot")
+        win.beforeItem.forceActiveFocus()
+        tryVerify(function() { return win.beforeItem.activeFocus }, 2000)
+        keyClick(Qt.Key_Tab)
+        tryVerify(function() { return reboot.activeFocus }, 2000)
+        keyClick(Qt.Key_Tab)
+        tryVerify(function() { return win.afterItem.activeFocus }, 2000)
+        keyClick(Qt.Key_Backtab)
+        tryVerify(function() { return reboot.activeFocus }, 2000)
+        keyClick(Qt.Key_Backtab)
+        tryVerify(function() { return win.beforeItem.activeFocus }, 2000)
+        win.destroy()
+    }
 }
