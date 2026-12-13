@@ -366,3 +366,191 @@ INI
   [ -f "$T/Backgrounds/user-background.png" ]
   grep -q '^Background=user-background.png$' "$T/theme.conf.user"
 }
+
+# Task 3: --background builds the blurred user backdrop.
+
+make_src() {
+  magick -size 400x300 gradient:red-blue "$1"
+}
+
+@test "--background installs a blurred png and pins it in theme.conf.user" {
+  D="$TMP/d"
+  make_src "$TMP/src.png"
+  run --separate-stderr bash "$INSTALL" --background "$TMP/src.png" --destdir "$D"
+  [ "$status" -eq 0 ]
+  T="$D/usr/share/sddm/themes/noir"
+  [ -f "$T/Backgrounds/user-background.png" ]
+  run magick identify "$T/Backgrounds/user-background.png"
+  [ "$status" -eq 0 ]
+  U="$T/theme.conf.user"
+  [ -f "$U" ]
+  grep -q '^\[General\]$' "$U"
+  grep -q '^Background=user-background.png$' "$U"
+  [ "$(stat -c %a "$T/Backgrounds/user-background.png")" = "644" ]
+}
+
+@test "the installed background is more blurred than the source" {
+  D="$TMP/d"
+  make_src "$TMP/src.png"
+  run --separate-stderr bash "$INSTALL" --background "$TMP/src.png" --destdir "$D"
+  [ "$status" -eq 0 ]
+  out="$D/usr/share/sddm/themes/noir/Backgrounds/user-background.png"
+  src_sd="$(magick "$TMP/src.png" -format '%[fx:standard_deviation]' info:)"
+  out_sd="$(magick "$out" -format '%[fx:standard_deviation]' info:)"
+  run awk "BEGIN{exit !( $out_sd < $src_sd )}"
+  [ "$status" -eq 0 ]
+}
+
+@test "a huge image is shrunk to at most 3840x2160" {
+  D="$TMP/d"
+  magick -size 8000x6000 -depth 8 xc:gray "$TMP/big.png"
+  run --separate-stderr bash "$INSTALL" --background "$TMP/big.png" --destdir "$D"
+  [ "$status" -eq 0 ]
+  out="$D/usr/share/sddm/themes/noir/Backgrounds/user-background.png"
+  [ -f "$out" ]
+  w="$(magick identify -format '%w' "$out")"
+  h="$(magick identify -format '%h' "$out")"
+  [ "$w" -le 3840 ]
+  [ "$h" -le 2160 ]
+}
+
+@test "a small image is never enlarged" {
+  D="$TMP/d"
+  magick -size 200x100 -depth 8 xc:blue "$TMP/small.png"
+  run --separate-stderr bash "$INSTALL" --background "$TMP/small.png" --destdir "$D"
+  [ "$status" -eq 0 ]
+  out="$D/usr/share/sddm/themes/noir/Backgrounds/user-background.png"
+  dims="$(magick identify -format '%wx%h' "$out")"
+  [ "$dims" = "200x100" ]
+}
+
+@test "when the png misses the byte budget it is stored as jpeg" {
+  D="$TMP/d"
+  make_src "$TMP/src.png"
+  run --separate-stderr bash "$INSTALL" --background "$TMP/src.png" --destdir "$D" --max-bytes 2000
+  [ "$status" -eq 0 ]
+  T="$D/usr/share/sddm/themes/noir"
+  [ -f "$T/Backgrounds/user-background.jpg" ]
+  [ ! -e "$T/Backgrounds/user-background.png" ]
+  grep -q '^Background=user-background.jpg$' "$T/theme.conf.user"
+}
+
+@test "when not even quality 60 fits it fails without installing anything" {
+  D="$TMP/d"
+  make_src "$TMP/src.png"
+  run --separate-stderr bash "$INSTALL" --background "$TMP/src.png" --destdir "$D" --max-bytes 100
+  [ "$status" -eq 1 ]
+  [[ "$stderr" == *"error:"* ]]
+  [ ! -e "$D" ]
+}
+
+@test "a file that is not an image fails without installing anything" {
+  D="$TMP/d"
+  echo "not an image" >"$TMP/note.txt"
+  run --separate-stderr bash "$INSTALL" --background "$TMP/note.txt" --destdir "$D"
+  [ "$status" -eq 1 ]
+  [[ "$stderr" == *"error:"* ]]
+  [ ! -e "$D" ]
+}
+
+@test "coder prefixes fail before magick ever runs" {
+  stub="$TMP/stub"
+  mkdir -p "$stub"
+  printf '#!/usr/bin/env bash\necho "$@" >>"%s/calls"\n' "$stub" >"$stub/magick"
+  chmod +x "$stub/magick"
+  PATH="$stub:$PATH"
+  run --separate-stderr bash "$INSTALL" --background "msl:/etc/passwd" --destdir "$TMP/d1"
+  [ "$status" -eq 2 ]
+  run --separate-stderr bash "$INSTALL" --background "label:x" --destdir "$TMP/d2"
+  [ "$status" -eq 2 ]
+  [ ! -e "$stub/calls" ]
+}
+
+@test "a real file named like a coder prefix is treated as a file" {
+  D="$TMP/d"
+  make_src "$TMP/plain.png"
+  cp "$TMP/plain.png" "$TMP/msl:x"
+  run --separate-stderr bash "$INSTALL" --background "$TMP/msl:x" --destdir "$D"
+  [ "$status" -eq 0 ]
+  [ -f "$D/usr/share/sddm/themes/noir/Backgrounds/user-background.png" ]
+}
+
+@test "an image with alpha becomes a background without transparency" {
+  D="$TMP/d"
+  magick -size 100x100 xc:red -alpha set -channel A -evaluate set 50% +channel "$TMP/alpha.png"
+  run --separate-stderr bash "$INSTALL" --background "$TMP/alpha.png" --destdir "$D"
+  [ "$status" -eq 0 ]
+  out="$D/usr/share/sddm/themes/noir/Backgrounds/user-background.png"
+  [ "$(magick identify -format '%[opaque]' "$out")" = "True" ]
+}
+
+@test "switching from png to jpeg removes the old png" {
+  D="$TMP/d"
+  make_src "$TMP/src.png"
+  run --separate-stderr bash "$INSTALL" --background "$TMP/src.png" --destdir "$D"
+  [ "$status" -eq 0 ]
+  T="$D/usr/share/sddm/themes/noir"
+  [ -f "$T/Backgrounds/user-background.png" ]
+  run --separate-stderr bash "$INSTALL" --background "$TMP/src.png" --destdir "$D" --max-bytes 2000
+  [ "$status" -eq 0 ]
+  [ ! -e "$T/Backgrounds/user-background.png" ]
+  [ -f "$T/Backgrounds/user-background.jpg" ]
+  grep -q '^Background=user-background.jpg$' "$T/theme.conf.user"
+}
+
+@test "an existing theme.conf.user keeps its other keys" {
+  D="$TMP/d"
+  make_src "$TMP/src.png"
+  run --separate-stderr bash "$INSTALL" --destdir "$D"
+  [ "$status" -eq 0 ]
+  T="$D/usr/share/sddm/themes/noir"
+  printf '[General]\nBackgrounds=noir-waves.png\nBackground=old.png\n' >"$T/theme.conf.user"
+  run --separate-stderr bash "$INSTALL" --background "$TMP/src.png" --destdir "$D"
+  [ "$status" -eq 0 ]
+  grep -q '^Backgrounds=noir-waves.png$' "$T/theme.conf.user"
+  grep -q '^Background=user-background.png$' "$T/theme.conf.user"
+  ! grep -q '^Background=old.png$' "$T/theme.conf.user"
+}
+
+@test "--dry-run with a non-image background fails" {
+  D="$TMP/d"
+  echo "not an image" >"$TMP/note.txt"
+  run --separate-stderr bash "$INSTALL" --dry-run --background "$TMP/note.txt" --destdir "$D"
+  [ "$status" -eq 1 ]
+}
+
+@test "--dry-run with an image background creates nothing" {
+  D="$TMP/d"
+  make_src "$TMP/src.png"
+  run --separate-stderr bash "$INSTALL" --dry-run --background "$TMP/src.png" --destdir "$D"
+  [ "$status" -eq 0 ]
+  [ ! -e "$D" ]
+}
+
+@test "reinstalling without --background keeps the user backdrop" {
+  D="$TMP/d"
+  make_src "$TMP/src.png"
+  run --separate-stderr bash "$INSTALL" --background "$TMP/src.png" --destdir "$D"
+  [ "$status" -eq 0 ]
+  T="$D/usr/share/sddm/themes/noir"
+  before="$(sha256sum "$T/Backgrounds/user-background.png")"
+  run --separate-stderr bash "$INSTALL" --destdir "$D"
+  [ "$status" -eq 0 ]
+  after="$(sha256sum "$T/Backgrounds/user-background.png")"
+  [ "$before" = "$after" ]
+  grep -q '^Background=user-background.png$' "$T/theme.conf.user"
+}
+
+@test "a missing magick fails when a background is requested" {
+  tools="$TMP/tools"
+  mkdir -p "$tools"
+  for t in awk cmp cp chmod cut dirname grep head install mkdir mktemp mv realpath rm sed sort stat; do
+    ln -s "/usr/bin/$t" "$tools/$t"
+  done
+  D="$TMP/d"
+  make_src "$TMP/src.png"
+  run --separate-stderr env PATH="$tools" /usr/bin/bash "$INSTALL" --background "$TMP/src.png" --destdir "$D"
+  [ "$status" -eq 1 ]
+  [[ "$stderr" == *"error:"* ]]
+  [ ! -e "$D" ]
+}

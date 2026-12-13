@@ -137,6 +137,17 @@ fi
 theme_dir="$destdir/usr/share/sddm/themes/$THEME_NAME"
 conf_file="$destdir/etc/sddm.conf.d/theme.conf"
 
+if [ -n "$background" ]; then
+    if ! command -v magick >/dev/null 2>&1; then
+        printf '%s: error: magick is not installed\n' "$PROG" >&2
+        exit 1
+    fi
+    if ! magick identify "${background}[0]" >/dev/null 2>&1; then
+        printf '%s: error: background %s is not an image magick can read\n' "$PROG" "$background" >&2
+        exit 1
+    fi
+fi
+
 if [ "$dry_run" -eq 1 ]; then
     printf 'would copy theme files to %s\n' "$theme_dir"
     printf 'would set Current=noir in %s\n' "$conf_file"
@@ -170,54 +181,102 @@ copy_runtime_file() {
     mv "$tmp" "$dest"
 }
 
-for f in metadata.desktop theme.conf Main.qml LICENSE; do
-    copy_runtime_file "$f"
-done
-for f in "$SCRIPT_DIR"/Components/* "$SCRIPT_DIR"/Fonts/* "$SCRIPT_DIR"/Assets/icons/* "$SCRIPT_DIR"/Backgrounds/*.png; do
-    [ -e "$f" ] || continue
-    copy_runtime_file "${f#"$SCRIPT_DIR"/}"
-done
+work_dir=""
+bg_work=""
+bg_name=""
+if [ -n "$background" ]; then
+    work_dir="$(mktemp -d)"
+    trap 'if [ -n "${work_dir-}" ]; then rm -rf "$work_dir"; fi' EXIT
+fi
 
-set_sddm_current() {
-    install -d -m 0755 "$(dirname "$conf_file")"
-    if [ ! -e "$conf_file" ]; then
-        printf '[Theme]\nCurrent=noir\n' >"$conf_file"
-        chmod 0644 "$conf_file"
+file_size() {
+    wc -c <"$1" | tr -d ' '
+}
+
+generate_background() {
+    magick "${background}[0]" -auto-orient -background '#0B0B0C' \
+        -alpha remove -alpha off -resize '3840x2160>' \
+        -gaussian-blur 0x48 -strip "$work_dir/bg.png"
+    if [ "$(file_size "$work_dir/bg.png")" -le "$max_bytes" ]; then
+        bg_work="$work_dir/bg.png"
+        bg_name="user-background.png"
         return 0
     fi
-    local tmp_conf="$conf_file.tmp$$"
-    awk '
+    local q
+    for q in 90 80 70 60; do
+        magick "$work_dir/bg.png" -quality "$q" "$work_dir/bg.jpg"
+        if [ "$(file_size "$work_dir/bg.jpg")" -le "$max_bytes" ]; then
+            bg_work="$work_dir/bg.jpg"
+            bg_name="user-background.jpg"
+            rm -f "$work_dir/bg.png"
+            return 0
+        fi
+    done
+    printf '%s: error: background does not fit in %s bytes\n' "$PROG" "$max_bytes" >&2
+    exit 1
+}
+
+set_ini_key() {
+    local file="$1" section="$2" key="$3" value="$4" backup="${5-}"
+    if [ ! -e "$file" ]; then
+        printf '[%s]\n%s=%s\n' "$section" "$key" "$value" >"$file"
+        chmod 0644 "$file"
+        return 0
+    fi
+    local tmp="$file.tmp$$"
+    awk -v section="$section" -v key="$key" -v value="$value" '
+        BEGIN {
+            section_re = "^[[:space:]]*\\[" section "\\][[:space:]]*$"
+            key_re = "^[[:space:]]*" key "[[:space:]]*="
+        }
         /^[[:space:]]*\[.*\][[:space:]]*$/ {
-            if (need) { print "Current=noir"; done = 1; need = 0 }
-            if (!seen && $0 ~ /^[[:space:]]*\[Theme\][[:space:]]*$/) {
+            if (need) { print key "=" value; done = 1; need = 0 }
+            if (!seen && $0 ~ section_re) {
                 seen = 1; in_first = 1; print; need = 1; next
             }
             in_first = 0; print; next
         }
         need {
             need = 0
-            print "Current=noir"; done = 1
-            if ($0 !~ /^[[:space:]]*Current[[:space:]]*=/) { print }
+            print key "=" value; done = 1
+            if ($0 ~ key_re) { next }
+            print
             next
         }
-        in_first && !done && /^[[:space:]]*Current[[:space:]]*=/ {
-            print "Current=noir"; done = 1; next
+        in_first && $0 ~ key_re {
+            if (!done) { print key "=" value; done = 1 }
+            next
         }
         { print }
         END {
-            if (need) { print "Current=noir" }
-            else if (!seen) { print "[Theme]"; print "Current=noir" }
-            else if (!done) { print "Current=noir" }
+            if (need) { print key "=" value }
+            else if (!seen) { print "[" section "]"; print key "=" value }
+            else if (!done) { print key "=" value }
         }
-    ' "$conf_file" >"$tmp_conf"
-    if ! cmp -s "$conf_file" "$tmp_conf"; then
-        if [ ! -e "$conf_file.bak" ]; then
-            cp -p "$conf_file" "$conf_file.bak"
+    ' "$file" >"$tmp"
+    if ! cmp -s "$file" "$tmp"; then
+        if [ -n "$backup" ] && [ ! -e "$file$backup" ]; then
+            cp -p "$file" "$file$backup"
         fi
-        mv "$tmp_conf" "$conf_file"
+        mv "$tmp" "$file"
     else
-        rm -f "$tmp_conf"
+        rm -f "$tmp"
     fi
+}
+
+set_sddm_current() {
+    install -d -m 0755 "$(dirname "$conf_file")"
+    set_ini_key "$conf_file" "Theme" "Current" "noir" ".bak"
+}
+
+install_user_background() {
+    local dest_bg_dir="$theme_dir/Backgrounds"
+    install -d -m 0755 "$dest_bg_dir"
+    rm -f "$dest_bg_dir/user-background.png" "$dest_bg_dir/user-background.jpg"
+    local tmp="$dest_bg_dir/$bg_name.tmp$$"
+    install -m 0644 "$bg_work" "$tmp"
+    mv "$tmp" "$dest_bg_dir/$bg_name"
+    set_ini_key "$theme_dir/theme.conf.user" "General" "Background" "$bg_name"
 }
 
 warn_other_current() {
@@ -234,6 +293,21 @@ warn_other_current() {
         fi
     done
 }
+
+if [ -n "$background" ]; then
+    generate_background
+fi
+
+for f in metadata.desktop theme.conf Main.qml LICENSE; do
+    copy_runtime_file "$f"
+done
+for f in "$SCRIPT_DIR"/Components/* "$SCRIPT_DIR"/Fonts/* "$SCRIPT_DIR"/Assets/icons/* "$SCRIPT_DIR"/Backgrounds/*.png; do
+    [ -e "$f" ] || continue
+    copy_runtime_file "${f#"$SCRIPT_DIR"/}"
+done
+if [ -n "$background" ]; then
+    install_user_background
+fi
 
 set_sddm_current
 warn_other_current
