@@ -18,9 +18,11 @@ Item {
     readonly property int dateSize: 18
     readonly property int nameSize: 18
     readonly property int fieldSize: 14
+    readonly property int labelSize: 12
 
     // Shapes and spacing
     readonly property int radiusFull: 9999
+    readonly property int radiusCard: 12
     readonly property int gap: 16
     readonly property int gapAboveAvatar: 24
 
