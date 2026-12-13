@@ -3,7 +3,7 @@ import "power.js" as Power
 
 Row {
     id: root
-    spacing: 8
+    spacing: 12
 
     // qmllint disable unqualified
     property var backend: sddm

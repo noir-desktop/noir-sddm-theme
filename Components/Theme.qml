@@ -24,8 +24,9 @@ Item {
     readonly property int radiusFull: 9999
     readonly property int radiusCard: 12
     readonly property int edge: 32
-    readonly property int gap: 16
-    readonly property int gapAboveAvatar: 24
+    readonly property int gapClockDate: 18
+    readonly property int gap: 26
+    readonly property int gapAboveAvatar: 34
 
     // Blocks
     readonly property int avatarSize: 160

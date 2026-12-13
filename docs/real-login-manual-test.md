@@ -50,6 +50,10 @@ Current=noir
 Use `pkexec` or `sudo` for the edit. To see the greeter, log out of the
 current session instead of restarting SDDM.
 
+Do not add `[General] InputMethod=qtvirtualkeyboard` (or any other input
+method) to the SDDM configuration: it opens a large on-screen keyboard
+over the greeter. Leave the input method unset.
+
 ## Checks
 
 | Step | Expected | Result | Notes |

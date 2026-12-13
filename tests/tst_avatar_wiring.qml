@@ -51,6 +51,28 @@ TestCase {
         avatar.destroy()
     }
 
+    function test_unknown_last_user_falls_back_to_first() {
+        var avatar = avatarFactory.createObject(null, {
+            "usersModel": oneUser,
+            "lastUserIndex": -1
+        })
+        verify(avatar !== null)
+        compare(avatar.userName, "nando")
+        compare(avatar.userRealName, "Nando Moreira")
+        avatar.destroy()
+    }
+
+    function test_last_user_name_fills_login_when_model_empty() {
+        var avatar = avatarFactory.createObject(null, {
+            "usersModel": noUsers,
+            "lastUserIndex": -1,
+            "lastUserName": "nando"
+        })
+        verify(avatar !== null)
+        compare(avatar.userName, "nando")
+        avatar.destroy()
+    }
+
     function test_missing_icon_file_advances_chain() {
         var avatar = avatarFactory.createObject(null, {
             "usersModel": brokenIconUser,

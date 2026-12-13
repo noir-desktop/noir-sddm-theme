@@ -106,4 +106,13 @@ Rectangle {
             password.focusField()
         }
     }
+
+    Connections {
+        target: root.Window.window
+        function onActiveChanged() {
+            if (root.Window.window.active && root.isPrimary) {
+                password.focusField()
+            }
+        }
+    }
 }

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtTest
 import "../Components"
 
@@ -45,5 +46,29 @@ TestCase {
         field.busy = true
         field.submit()
         compare(spy.count, 0)
+    }
+
+    Component {
+        id: focusStageFactory
+        Window {
+            visible: true
+            width: 400
+            height: 200
+            property alias field: field
+            PasswordField {
+                id: field
+                anchors.centerIn: parent
+            }
+        }
+    }
+
+    function test_focus_field_requests_focus() {
+        var win = focusStageFactory.createObject(null, {})
+        verify(win !== null)
+        win.requestActivate()
+        tryVerify(function() { return win.active }, 2000)
+        win.field.focusField()
+        tryVerify(function() { return win.field.inputItem.activeFocus }, 2000)
+        win.destroy()
     }
 }

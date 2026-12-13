@@ -1,28 +1,33 @@
 import QtQuick
-import QtQuick.Effects
+import Qt5Compat.GraphicalEffects
 
 Item {
     id: root
 
-    property alias source: image.source
-    property alias color: effect.colorizationColor
+    property alias source: glyph.source
+    property color color: Theme.mutedForeground
     property int iconSize: 16
 
     implicitWidth: iconSize
     implicitHeight: iconSize
 
     Image {
-        id: image
+        id: glyph
         anchors.fill: parent
         fillMode: Image.PreserveAspectFit
+    }
+
+    Rectangle {
+        id: tint
+        anchors.fill: parent
+        color: root.color
         visible: false
     }
 
-    MultiEffect {
-        id: effect
+    OpacityMask {
         anchors.fill: parent
-        source: image
-        colorization: 1.0
-        colorizationColor: Theme.mutedForeground
+        source: tint
+        maskSource: glyph
+        visible: glyph.status === Image.Ready
     }
 }

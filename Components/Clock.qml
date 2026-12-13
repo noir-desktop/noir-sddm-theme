@@ -3,7 +3,7 @@ import "clock.js" as ClockFormat
 
 Column {
     id: root
-    spacing: 0
+    spacing: Theme.gapClockDate
 
     property date now: new Date()
 
