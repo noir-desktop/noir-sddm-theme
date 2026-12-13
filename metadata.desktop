@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Noir
+Description=Noir login screen for SDDM
+Author=noir-desktop
+Version=0.1.0
+License=MIT
+Type=sddm-theme
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=noir
+Theme-API=2.0
+QtVersion=6
