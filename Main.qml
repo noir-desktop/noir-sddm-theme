@@ -24,13 +24,6 @@ Rectangle {
         visible: status !== Image.Error && root.backgroundName !== ""
     }
 
-    Rectangle {
-        id: dim
-        anchors.fill: parent
-        color: Theme.background
-        opacity: 0.78
-    }
-
     Column {
         id: column
         visible: root.isPrimary

@@ -2,9 +2,9 @@
 """Check the bundled wallpapers: size limit and text contrast.
 
 For every PNG in Backgrounds/, reads the central rectangle (20% of the
-width by 50% of the height), mixes each pixel with #0B0B0C at 78% opacity
-in encoded sRGB (the way the QML dim layer composes), takes the highest
-luminance and checks the WCAG contrast ratio against #F4F4F5. Prints
+width by 50% of the height), mixes each pixel with #0B0B0C at DIM_OPACITY
+in encoded sRGB (0 now, because the theme no longer draws a dim layer over
+the wallpaper), takes the highest luminance and checks the WCAG contrast ratio against #F4F4F5. Prints
 ``contrast ok: 9 of 9`` and exits 0 when every wallpaper passes with a
 ratio of 4.5 or more. Prints the offending file and exits 1 otherwise.
 Also fails when any PNG is over 1 MiB.
@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BACKGROUNDS = os.path.join(HERE, "..", "Backgrounds")
 
 DIM_COLOR = (0x0B, 0x0B, 0x0C)
-DIM_OPACITY = 0.78
+DIM_OPACITY = 0.0
 FOREGROUND = (0xF4, 0xF4, 0xF5)
 MIN_RATIO = 4.5
 SIZE_LIMIT = 1048576

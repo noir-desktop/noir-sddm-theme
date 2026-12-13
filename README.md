@@ -72,7 +72,7 @@ An image that does not load falls back to a solid `#0B0B0C`. To pin a wallpaper 
 Background=noir-honeycomb.png
 ```
 
-The nine wallpapers are generated with [noir-wallpaper-gen](https://github.com/noir-desktop/noir-wallpaper-gen) in the Terminal Noir palette. See [Backgrounds/README.md](Backgrounds/README.md) for the commands. The theme fills the screen with `PreserveAspectCrop` and darkens the image, so any proportion works and the text stays readable.
+The nine wallpapers are generated with [noir-wallpaper-gen](https://github.com/noir-desktop/noir-wallpaper-gen) in the Terminal Noir palette. See [Backgrounds/README.md](Backgrounds/README.md) for the commands. The theme fills the screen with `PreserveAspectCrop`, so any proportion works. Each wallpaper keeps a calm, empty area in the middle, so the text stays readable.
 
 On a multi-monitor setup, only the primary monitor shows the login column. The other monitors show the background.
 
