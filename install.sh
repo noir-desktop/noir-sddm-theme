@@ -19,8 +19,8 @@ Install the Noir SDDM theme to /usr/share/sddm/themes/noir and set
 Current=noir in the SDDM configuration without removing other themes.
 
 Options:
-  --background <image>  Use IMAGE as the greeter background, blurred and
-                        pinned through theme.conf.user next to theme.conf
+  --background <image>  Use IMAGE as the greeter background, resized to
+                        fit and pinned through theme.conf.user next to theme.conf
   --destdir <dir>       Prepend DIR to the install destinations, as in
                         packaging (for tests, never for a real install)
   --dry-run, -n         Print what would change and change nothing
@@ -196,7 +196,7 @@ file_size() {
 generate_background() {
     magick "${background}[0]" -auto-orient -background '#0B0B0C' \
         -alpha remove -alpha off -resize '3840x2160>' \
-        -gaussian-blur 0x48 -strip "$work_dir/bg.png"
+        -strip "$work_dir/bg.png"
     if [ "$(file_size "$work_dir/bg.png")" -le "$max_bytes" ]; then
         bg_work="$work_dir/bg.png"
         bg_name="user-background.png"

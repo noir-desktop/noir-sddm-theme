@@ -373,7 +373,7 @@ make_src() {
   magick -size 400x300 gradient:red-blue "$1"
 }
 
-@test "--background installs a blurred png and pins it in theme.conf.user" {
+@test "--background installs the image and pins it in theme.conf.user" {
   D="$TMP/d"
   make_src "$TMP/src.png"
   run --separate-stderr bash "$INSTALL" --background "$TMP/src.png" --destdir "$D"
@@ -389,16 +389,15 @@ make_src() {
   [ "$(stat -c %a "$T/Backgrounds/user-background.png")" = "644" ]
 }
 
-@test "the installed background is more blurred than the source" {
+@test "the installed background keeps the source pixels" {
   D="$TMP/d"
   make_src "$TMP/src.png"
   run --separate-stderr bash "$INSTALL" --background "$TMP/src.png" --destdir "$D"
   [ "$status" -eq 0 ]
   out="$D/usr/share/sddm/themes/noir/Backgrounds/user-background.png"
-  src_sd="$(magick "$TMP/src.png" -format '%[fx:standard_deviation]' info:)"
-  out_sd="$(magick "$out" -format '%[fx:standard_deviation]' info:)"
-  run awk "BEGIN{exit !( $out_sd < $src_sd )}"
-  [ "$status" -eq 0 ]
+  src_raw="$(magick "$TMP/src.png" -depth 8 rgb:- | md5sum)"
+  out_raw="$(magick "$out" -depth 8 rgb:- | md5sum)"
+  [ "$src_raw" = "$out_raw" ]
 }
 
 @test "a huge image is shrunk to at most 3840x2160" {
@@ -427,7 +426,7 @@ make_src() {
 @test "when the png misses the byte budget it is stored as jpeg" {
   D="$TMP/d"
   make_src "$TMP/src.png"
-  run --separate-stderr bash "$INSTALL" --background "$TMP/src.png" --destdir "$D" --max-bytes 2000
+  run --separate-stderr bash "$INSTALL" --background "$TMP/src.png" --destdir "$D" --max-bytes 1650
   [ "$status" -eq 0 ]
   T="$D/usr/share/sddm/themes/noir"
   [ -f "$T/Backgrounds/user-background.jpg" ]
@@ -491,7 +490,7 @@ make_src() {
   [ "$status" -eq 0 ]
   T="$D/usr/share/sddm/themes/noir"
   [ -f "$T/Backgrounds/user-background.png" ]
-  run --separate-stderr bash "$INSTALL" --background "$TMP/src.png" --destdir "$D" --max-bytes 2000
+  run --separate-stderr bash "$INSTALL" --background "$TMP/src.png" --destdir "$D" --max-bytes 1650
   [ "$status" -eq 0 ]
   [ ! -e "$T/Backgrounds/user-background.png" ]
   [ -f "$T/Backgrounds/user-background.jpg" ]
