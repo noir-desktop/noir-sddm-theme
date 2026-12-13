@@ -5,12 +5,15 @@ import "submit.js" as SubmitLogic
 Item {
     id: root
     width: Theme.fieldWidth
-    height: Theme.fieldHeight
+    height: Theme.fieldHeight + 24
 
     signal accepted(string password)
 
     property bool busy: false
+    property string errorText: ""
     property alias text: field.text
+    property alias inputItem: field
+    readonly property alias errorLineItem: errorLine
     readonly property bool submittable: SubmitLogic.canSubmit(field.text, root.busy)
 
     function focusField() {
@@ -23,9 +26,20 @@ Item {
         }
     }
 
+    onErrorTextChanged: {
+        if (root.errorText !== "") {
+            field.text = ""
+            field.forceActiveFocus()
+        }
+    }
+
     TextField {
         id: field
-        anchors.fill: parent
+        objectName: "passwordInput"
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: Theme.fieldHeight
         enabled: !root.busy
         echoMode: TextInput.Password
         placeholderText: "Password"
@@ -44,7 +58,7 @@ Item {
             radius: height / 2
             color: Theme.surface
             border.width: 1
-            border.color: field.activeFocus ? Theme.primary : Theme.border
+            border.color: root.errorText !== "" ? Theme.error : (field.activeFocus ? Theme.primary : Theme.border)
         }
     }
 
@@ -54,7 +68,7 @@ Item {
         height: 32
         anchors.right: parent.right
         anchors.rightMargin: 6
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenter: field.verticalCenter
         enabled: root.submittable
         opacity: enabled && hovered ? 0.85 : 1.0
         Accessible.name: "Sign in"
@@ -72,6 +86,39 @@ Item {
             iconSize: 16
             source: "../Assets/icons/arrow-right.svg"
             color: !submit.enabled ? Theme.faintForeground : Theme.background
+        }
+    }
+
+    Item {
+        id: errorLine
+        objectName: "errorLine"
+        anchors.top: field.bottom
+        anchors.topMargin: 4
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 20
+        visible: root.errorText !== ""
+
+        Row {
+            anchors.centerIn: parent
+            spacing: 8
+
+            TintedIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                iconSize: 16
+                source: "../Assets/icons/circle-alert.svg"
+                color: Theme.error
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.errorText
+                color: Theme.error
+                font.family: Theme.fontFamily
+                font.weight: 500
+                font.pixelSize: Theme.fieldSize
+                Accessible.name: root.errorText
+            }
         }
     }
 }

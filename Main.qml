@@ -46,13 +46,29 @@ Rectangle {
         }
 
         Avatar {
+            id: avatar
             anchors.horizontalCenter: parent.horizontalCenter
         }
 
         PasswordField {
             id: password
             anchors.horizontalCenter: parent.horizontalCenter
+            busy: loginController.busy
+            errorText: loginController.errorText
+            onAccepted: function(typed) {
+                loginController.attempt(typed)
+            }
         }
+    }
+
+    LoginController {
+        id: loginController
+        // qmllint disable unqualified
+        backend: sddm
+        userName: avatar.userName
+        // qmllint disable unqualified
+        sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
+        onSucceeded: password.text = ""
     }
 
     Component.onCompleted: {
