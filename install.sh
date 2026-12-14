@@ -306,10 +306,14 @@ fi
 for f in metadata.desktop theme.conf Main.qml LICENSE; do
     copy_runtime_file "$f"
 done
-for f in "$SCRIPT_DIR"/Components/* "$SCRIPT_DIR"/Fonts/* "$SCRIPT_DIR"/Assets/icons/* "$SCRIPT_DIR"/Backgrounds/*.png; do
+for f in "$SCRIPT_DIR"/Components/* "$SCRIPT_DIR"/Fonts/* "$SCRIPT_DIR"/Backgrounds/*.png; do
     [ -e "$f" ] || continue
     copy_runtime_file "${f#"$SCRIPT_DIR"/}"
 done
+while IFS= read -r icon; do
+    copy_runtime_file "Assets/icons/$icon.svg"
+done <"$SCRIPT_DIR/Assets/icons.txt"
+copy_runtime_file "Assets/icons/LICENSE"
 if [ -n "$background" ]; then
     install_user_background
 fi

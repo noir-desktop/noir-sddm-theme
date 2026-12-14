@@ -1,0 +1,7 @@
+arrow-right
+chevron-down
+circle-alert
+moon
+power
+rotate-cw
+user

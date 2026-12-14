@@ -193,6 +193,7 @@ install_theme() {
   [ -f "$T/Components/Theme.qml" ]
   [ -f "$T/Fonts/Inter-Regular.ttf" ]
   [ -f "$T/Assets/icons/power.svg" ]
+  [ "$(ls "$T/Assets/icons" | LC_ALL=C sort | tr '\n' ' ')" = "LICENSE arrow-right.svg chevron-down.svg circle-alert.svg moon.svg power.svg rotate-cw.svg user.svg " ]
   [ -f "$T/Backgrounds/noir-waves.png" ]
   [ ! -e "$T/tests" ]
   [ ! -e "$T/docs" ]
