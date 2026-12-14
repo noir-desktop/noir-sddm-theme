@@ -28,7 +28,7 @@ It targets the [Noir Desktop](https://github.com/noir-desktop) setup with SDDM 0
 Requires SDDM 0.21 with the Qt 6 greeter and `bash` 4 or newer. For `--background`, it also needs the `magick` binary from ImageMagick (the `imagemagick` package on Arch). **First open a second TTY with `Ctrl+Alt+F3` and log in there**, so you can recover (see [Recovery](#recovery)).
 
 ```bash
-git clone https://github.com/noir-desktop/noir-sddm-theme
+git clone --recurse-submodules https://github.com/noir-desktop/noir-sddm-theme
 cd noir-sddm-theme
 sudo ./install.sh
 ```
@@ -100,7 +100,7 @@ How SDDM behaves with a broken theme is not verified here, so keep the TTY open 
 The theme (runs in the greeter):
 
 - **Password:** it goes only to `sddm.login`, SDDM's own authentication call. The theme never logs it, writes it to disk or sends it anywhere, and clears the field after a failed or accepted attempt.
-- **Network:** the theme makes no network calls. A source search finds no URL fetch, socket or external open in the QML or JavaScript.
+- **Network:** the theme makes no network calls. A source search finds no URL fetch, socket or external open in the QML or JavaScript. The vendored `noir-ui` submodule holds token files only and runs no network code.
 - **Commands:** it runs no commands. Power off, restart and suspend are SDDM calls (`powerOff`, `reboot`, `suspend`). They ask for no confirmation, so one stray click on power off ends the session.
 - **Files:** it reads only its own folder (font, icons, wallpapers, config) and your photo, from the path SDDM gives for your user or from `/var/lib/AccountsService/icons/<user>`.
 - **Root:** the theme itself runs as the `sddm` user and needs no root.
@@ -121,6 +121,8 @@ QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests
 python3 -m unittest tests/test_contrast.py
 python3 tests/check_contrast.py
 ```
+
+The palette comes from the [`noir-ui`](https://github.com/noir-desktop/noir-ui) submodule at `vendor/noir-ui` (pinned at `v0.1.0`, read through the `Components/Tokens.qml` symlink). To bump it, check out the new tag inside `vendor/noir-ui` and commit the changed gitlink. A clone without `--recurse-submodules` leaves a dangling symlink; run `git submodule update --init` in that case, or the installer exits 1.
 
 `tests/render.sh <file.png>` renders the greeter in `--test-mode` on a Wayland session and saves a screenshot. `tests/render_all.sh` renders every wallpaper and checks that they differ. `tests/check_contrast.py` checks that the text keeps a 4.5:1 contrast over all nine wallpapers. Real login, session and power checks cannot run in test mode, so they live in [docs/real-login-manual-test.md](docs/real-login-manual-test.md).
 
