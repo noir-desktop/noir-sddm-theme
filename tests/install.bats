@@ -194,6 +194,10 @@ install_theme() {
   [ -f "$T/Fonts/Inter-Regular.ttf" ]
   [ -f "$T/Assets/icons/power.svg" ]
   [ "$(ls "$T/Assets/icons" | LC_ALL=C sort | tr '\n' ' ')" = "LICENSE arrow-right.svg chevron-down.svg circle-alert.svg moon.svg power.svg rotate-cw.svg user.svg " ]
+  [ -f "$T/Components/ui/Theme.qml" ]
+  [ ! -L "$T/Components/ui/Theme.qml" ]
+  [ -f "$T/Components/ui/qmldir" ]
+  [ ! -L "$T/Components/ui/qmldir" ]
   [ -f "$T/Backgrounds/noir-waves.png" ]
   [ ! -e "$T/tests" ]
   [ ! -e "$T/docs" ]
@@ -556,7 +560,7 @@ make_src() {
   [ ! -e "$D" ]
 }
 
-# noir-ui submodule: the installed theme carries Tokens.qml, and a tree
+# noir-ui submodule: the installed theme carries Components/ui, and a tree
 # without vendor/noir-ui fails before any write.
 
 copy_tree_without_vendor() {
@@ -589,12 +593,17 @@ copy_tree_without_vendor() {
   [[ "$output" == *"Usage:"* ]]
 }
 
-@test "the installed Components/Tokens.qml is a regular file with the submodule bytes" {
+@test "the installed Components/ui mirrors vendor qml with resolved symlinks" {
   D="$TMP/d"
   run --separate-stderr install_theme "$D"
   [ "$status" -eq 0 ]
-  T="$D/usr/share/sddm/themes/noir/Components/Tokens.qml"
-  [ -f "$T" ]
-  [ ! -L "$T" ]
-  cmp "$T" "$ROOT/vendor/noir-ui/qml/Tokens.qml"
+  U="$D/usr/share/sddm/themes/noir/Components/ui"
+  [ -f "$U/Theme.qml" ]
+  [ -f "$U/qmldir" ]
+  [ -f "$U/icons/moon.svg" ]
+  [ -z "$(find "$U" -type l)" ]
+  (cd "$ROOT/vendor/noir-ui/qml" && find -L . -type f | LC_ALL=C sort) >"$TMP/want.txt"
+  (cd "$U" && find . -type f | LC_ALL=C sort) >"$TMP/got.txt"
+  cmp "$TMP/want.txt" "$TMP/got.txt"
+  cmp "$U/Theme.qml" "$ROOT/vendor/noir-ui/qml/Theme.qml"
 }

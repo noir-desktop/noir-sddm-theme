@@ -1,12 +1,13 @@
 import QtQuick
 import QtTest
 import "../Components"
+import "../Components/ui" as Ui
 
 TestCase {
     name: "ThemeTokens"
 
-    function hex(item) {
-        return item.toString().toUpperCase()
+    function hex(color) {
+        return String(color).toUpperCase()
     }
 
     function test_palette_matches_terminal_noir() {
@@ -21,13 +22,13 @@ TestCase {
     }
 
     function test_palette_comes_from_the_tokens() {
-        compare(hex(Theme.background), hex(Tokens.dark.surface.base))
-        compare(hex(Theme.surface), hex(Tokens.dark.surface.elevated))
-        compare(hex(Theme.border), hex(Tokens.dark.surface.border))
-        compare(hex(Theme.primary), hex(Tokens.dark.accent.primary))
-        compare(hex(Theme.foreground), hex(Tokens.dark.text.primary))
-        compare(hex(Theme.mutedForeground), hex(Tokens.dark.text.muted))
-        compare(hex(Theme.faintForeground), hex(Tokens.dark.text.faint))
-        compare(hex(Theme.error), hex(Tokens.dark.accent.error))
+        compare(hex(Theme.background), hex(Ui.Theme.background))
+        compare(hex(Theme.surface), hex(Ui.Theme.elevated))
+        compare(hex(Theme.border), hex(Ui.Theme.border))
+        compare(hex(Theme.primary), hex(Ui.Theme.primary))
+        compare(hex(Theme.foreground), hex(Ui.Theme.foreground))
+        compare(hex(Theme.mutedForeground), hex(Ui.Theme.mutedForeground))
+        compare(hex(Theme.faintForeground), hex(Ui.Theme.faintForeground))
+        compare(hex(Theme.error), hex(Ui.Theme.destructive))
     }
 }
