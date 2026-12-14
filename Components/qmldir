@@ -4,3 +4,4 @@ LoginController 1.0 LoginController.qml
 SessionPill 1.0 SessionPill.qml
 PowerButton 1.0 PowerButton.qml
 PowerBar 1.0 PowerBar.qml
+singleton Tokens 1.0 Tokens.qml

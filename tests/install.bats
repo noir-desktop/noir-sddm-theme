@@ -7,6 +7,7 @@ bats_require_minimum_version 1.5.0
 
 setup() {
   INSTALL="$BATS_TEST_DIRNAME/../install.sh"
+  ROOT="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
   TMP="$BATS_TEST_TMPDIR"
 }
 
@@ -552,4 +553,47 @@ make_src() {
   [ "$status" -eq 1 ]
   [[ "$stderr" == *"error:"* ]]
   [ ! -e "$D" ]
+}
+
+# noir-ui submodule: the installed theme carries Tokens.qml, and a tree
+# without vendor/noir-ui fails before any write.
+
+copy_tree_without_vendor() {
+  rm -rf "$TMP/notree"
+  mkdir -p "$TMP/notree"
+  cp -r "$ROOT/." "$TMP/notree/"
+  rm -rf "$TMP/notree/vendor/noir-ui"
+}
+
+@test "a tree without vendor/noir-ui exits 1 and installs nothing" {
+  copy_tree_without_vendor
+  run --separate-stderr bash "$TMP/notree/install.sh" --destdir "$TMP/d"
+  [ "$status" -eq 1 ]
+  [[ "$stderr" == *"noir-ui submodule missing: run git submodule update --init"* ]]
+  [ ! -e "$TMP/d" ]
+}
+
+@test "a tree without vendor/noir-ui exits 1 also under --dry-run" {
+  copy_tree_without_vendor
+  run --separate-stderr bash "$TMP/notree/install.sh" --dry-run --destdir "$TMP/d"
+  [ "$status" -eq 1 ]
+  [[ "$stderr" == *"noir-ui submodule missing"* ]]
+  [ ! -e "$TMP/d" ]
+}
+
+@test "-h still exits 0 without vendor/noir-ui" {
+  copy_tree_without_vendor
+  run --separate-stderr bash "$TMP/notree/install.sh" -h
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Usage:"* ]]
+}
+
+@test "the installed Components/Tokens.qml is a regular file with the submodule bytes" {
+  D="$TMP/d"
+  run --separate-stderr install_theme "$D"
+  [ "$status" -eq 0 ]
+  T="$D/usr/share/sddm/themes/noir/Components/Tokens.qml"
+  [ -f "$T" ]
+  [ ! -L "$T" ]
+  cmp "$T" "$ROOT/vendor/noir-ui/qml/Tokens.qml"
 }

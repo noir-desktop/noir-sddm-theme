@@ -2,15 +2,15 @@ pragma Singleton
 import QtQuick
 
 Item {
-    // Palette (Terminal Noir)
-    readonly property color background: "#0B0B0C"
-    readonly property color surface: "#18181B"
-    readonly property color border: "#222226"
-    readonly property color primary: "#F5A623"
-    readonly property color foreground: "#F4F4F5"
-    readonly property color mutedForeground: "#A1A1AA"
-    readonly property color faintForeground: "#6B6B74"
-    readonly property color error: "#FFB7B0"
+    // Palette (Terminal Noir, from the noir-ui Tokens singleton)
+    readonly property color background: Tokens.dark.surface.base
+    readonly property color surface: Tokens.dark.surface.elevated
+    readonly property color border: Tokens.dark.surface.border
+    readonly property color primary: Tokens.dark.accent.primary
+    readonly property color foreground: Tokens.dark.text.primary
+    readonly property color mutedForeground: Tokens.dark.text.muted
+    readonly property color faintForeground: Tokens.dark.text.faint
+    readonly property color error: Tokens.dark.accent.error
 
     // Typography
     readonly property string fontFamily: "Inter"

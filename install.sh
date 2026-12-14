@@ -148,6 +148,11 @@ if [ -n "$background" ]; then
     fi
 fi
 
+if [ ! -f "$SCRIPT_DIR/vendor/noir-ui/qml/Tokens.qml" ]; then
+    printf '%s: error: noir-ui submodule missing: run git submodule update --init\n' "$PROG" >&2
+    exit 1
+fi
+
 if [ "$dry_run" -eq 1 ]; then
     printf 'would copy theme files to %s\n' "$theme_dir"
     printf 'would set Current=noir in %s\n' "$conf_file"
