@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import "ui" as Ui
 
 AbstractButton {
     id: root
@@ -24,9 +25,13 @@ AbstractButton {
         border.color: Theme.foreground
     }
 
-    contentItem: TintedIcon {
-        iconSize: 16
-        source: "../Assets/icons/" + root.iconName + ".svg"
-        color: !root.enabled ? Theme.faintForeground : Theme.foreground
+    contentItem: Item {
+        Ui.Icon {
+            anchors.centerIn: parent
+            width: 16
+            height: 16
+            name: root.iconName
+            tint: !root.enabled ? Theme.faintForeground : Theme.foreground
+        }
     }
 }

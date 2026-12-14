@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../Components/ui" as Ui
 
 TestCase {
     name: "Icons"
@@ -12,18 +13,16 @@ TestCase {
     Repeater {
         id: images
         model: names
-        Image {
-            source: "../Assets/icons/" + modelData + ".svg"
+        Ui.Icon {
+            name: modelData
         }
     }
 
     function test_icons_load() {
         compare(images.count, 7)
         for (var i = 0; i < images.count; i++) {
-            var img = images.itemAt(i)
-            verify(img.status === Image.Ready, names[i] + " status=" + img.status)
-            verify(img.sourceSize.width > 0 && img.sourceSize.height > 0,
-                names[i] + " has no size")
+            var icon = images.itemAt(i)
+            tryCompare(icon, "imageStatus", Image.Ready, 2000)
         }
     }
 }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import "submit.js" as SubmitLogic
+import "ui" as Ui
 
 Item {
     id: root
@@ -86,11 +87,14 @@ Item {
             border.color: Theme.foreground
         }
 
-        contentItem: TintedIcon {
-            anchors.centerIn: parent
-            iconSize: 16
-            source: "../Assets/icons/arrow-right.svg"
-            color: !submit.enabled ? Theme.faintForeground : Theme.background
+        contentItem: Item {
+            Ui.Icon {
+                anchors.centerIn: parent
+                width: 16
+                height: 16
+                name: "arrow-right"
+                tint: !submit.enabled ? Theme.faintForeground : Theme.background
+            }
         }
     }
 
@@ -108,11 +112,12 @@ Item {
             anchors.centerIn: parent
             spacing: 8
 
-            TintedIcon {
+            Ui.Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                iconSize: 16
-                source: "../Assets/icons/circle-alert.svg"
-                color: Theme.error
+                width: 16
+                height: 16
+                name: "circle-alert"
+                tint: Theme.error
             }
 
             Text {

@@ -313,10 +313,6 @@ for f in "$SCRIPT_DIR"/Components/* "$SCRIPT_DIR"/Fonts/* "$SCRIPT_DIR"/Backgrou
 done
 install -d -m 0755 "$theme_dir/Components/ui"
 cp -RL "$SCRIPT_DIR/vendor/noir-ui/qml/." "$theme_dir/Components/ui/"
-while IFS= read -r icon; do
-    copy_runtime_file "Assets/icons/$icon.svg"
-done <"$SCRIPT_DIR/Assets/icons.txt"
-copy_runtime_file "Assets/icons/LICENSE"
 if [ -n "$background" ]; then
     install_user_background
 fi

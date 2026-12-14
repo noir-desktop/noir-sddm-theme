@@ -192,8 +192,11 @@ install_theme() {
   [ -f "$T/Components/wallpaper.js" ]
   [ -f "$T/Components/Theme.qml" ]
   [ -f "$T/Fonts/Inter-Regular.ttf" ]
-  [ -f "$T/Assets/icons/power.svg" ]
-  [ "$(ls "$T/Assets/icons" | LC_ALL=C sort | tr '\n' ' ')" = "LICENSE arrow-right.svg chevron-down.svg circle-alert.svg moon.svg power.svg rotate-cw.svg user.svg " ]
+  for icon in arrow-right chevron-down circle-alert moon power rotate-cw user; do
+    [ -f "$T/Components/ui/icons/$icon.svg" ]
+  done
+  [ -f "$T/Components/ui/icons/LICENSE" ]
+  [ ! -e "$T/Assets" ]
   [ -f "$T/Components/ui/Theme.qml" ]
   [ ! -L "$T/Components/ui/Theme.qml" ]
   [ -f "$T/Components/ui/qmldir" ]

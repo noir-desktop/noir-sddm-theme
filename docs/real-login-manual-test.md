@@ -86,3 +86,4 @@ calls `sudo` itself, so run it with `sudo`. It never removes another theme.
 | Choose restart | The machine restarts without asking for a password (this ends the session on this machine) | TODO |  |
 | Choose suspend | The machine suspends without asking for a password (this ends the session on this machine) | TODO |  |
 | Look at a button whose capability SDDM denies | The button shows disabled and does nothing | TODO |  |
+| Look at the power buttons, the arrow in the password field and the chevron in the session pill | The glyphs use the foreground color and are not black. If they are black, revert the commits of plan noir-ui-icon-adoption | TODO |  |

@@ -1,5 +1,6 @@
 import QtQuick
 import "sessions.js" as SessionLogic
+import "ui" as Ui
 
 Item {
     id: root
@@ -137,11 +138,12 @@ Item {
                 font.pixelSize: Theme.labelSize
             }
 
-            TintedIcon {
+            Ui.Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                iconSize: 16
-                source: "../Assets/icons/chevron-down.svg"
-                color: Theme.mutedForeground
+                width: 16
+                height: 16
+                name: "chevron-down"
+                tint: Theme.mutedForeground
                 rotation: root.expanded ? 180 : 0
             }
         }

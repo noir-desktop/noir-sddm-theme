@@ -2,6 +2,7 @@ import QtQuick
 import Qt5Compat.GraphicalEffects
 import "avatar.js" as AvatarLogic
 import "sessions.js" as SessionLogic
+import "ui" as Ui
 
 Column {
     id: root
@@ -52,12 +53,13 @@ Column {
             border.color: Theme.border
         }
 
-        TintedIcon {
+        Ui.Icon {
             id: fallback
             anchors.centerIn: parent
-            iconSize: 64
-            source: "../Assets/icons/user.svg"
-            color: Theme.mutedForeground
+            width: 64
+            height: 64
+            name: "user"
+            tint: Theme.mutedForeground
             visible: root.candidates[root.candidateIndex] === ""
         }
 
