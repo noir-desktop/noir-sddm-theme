@@ -86,4 +86,4 @@ calls `sudo` itself, so run it with `sudo`. It never removes another theme.
 | Choose restart | The machine restarts without asking for a password (this ends the session on this machine) | TODO |  |
 | Choose suspend | The machine suspends without asking for a password (this ends the session on this machine) | TODO |  |
 | Look at a button whose capability SDDM denies | The button shows disabled and does nothing | TODO |  |
-| Look at the power buttons, the arrow in the password field and the chevron in the session pill | The glyphs use the foreground color and are not black. If they are black, revert the commits of plan noir-ui-icon-adoption | TODO |  |
+| On the X11 greeter, inspect the power icons, session chevron and submit arrow. Type one character without submitting, then clear the field. | Available power icons use the foreground color, and unavailable ones use the faint foreground color. The chevron uses the muted foreground color. The arrow is faint when disabled and uses the theme background color on the enabled button. | TODO | If a glyph loses its expected tint, revert the greeter icon adoption commit and retest. |
