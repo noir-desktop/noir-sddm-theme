@@ -2,7 +2,7 @@
 
 A dark, minimal SDDM login theme in QML that matches the Noir Desktop lock screen.
 
-> **Status: alpha.** The installer and the greeter pass their automated tests. The real-login checklist in [docs/real-login-manual-test.md](docs/real-login-manual-test.md) is not signed off yet. Keep a TTY open when you try it.
+> **Status: alpha.** The installer and the greeter pass their automated tests, and the maintainer has used it as the daily login since 2026-12-17. The step-by-step results in [docs/real-login-manual-test.md](docs/real-login-manual-test.md) are not filled in yet. Keep a TTY open when you try it.
 
 ![noir-sddm-theme running: a dark wallpaper, large clock, date, avatar, name, password field, session pill and three power buttons](docs/screenshot.png)
 
@@ -20,7 +20,7 @@ It targets the [Noir Desktop](https://github.com/noir-desktop) setup with SDDM 0
 - Picks one of nine Noir wallpapers at random on every start, or pins one from the config.
 - Lets you choose the session (`niri`, `umbriel`, whatever SDDM lists) from a pill that opens with the keyboard, and passes it to the login.
 - Powers off, restarts or suspends from the login screen, with no password and no confirmation.
-- Shows "Wrong password. Try again." and clears the field when the password is wrong.
+- Shows "Wrong password. Try again." and clears the field when the password is wrong. Shows "Caps Lock is on" under the field while Caps Lock is on.
 - Carries its own font and icons, so it works for the `sddm` user, which cannot read your home folder.
 
 ## Install

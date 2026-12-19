@@ -89,3 +89,6 @@ calls `sudo` itself, so run it with `sudo`. It never removes another theme.
 | On the X11 greeter, inspect the power icons, session chevron and submit arrow. Type one character without submitting, then clear the field. | Available power icons use the foreground color, and unavailable ones use the faint foreground color. The chevron uses the muted foreground color. The arrow is faint when disabled and uses the theme background color on the enabled button. | TODO | If a glyph loses its expected tint, revert the greeter icon adoption commit and retest. |
 | Open the greeter with the default config | The screen fades in over about 300 ms | TODO |  |
 | Set Animations=false in theme.conf.user and open the greeter | The screen appears at once, with no fade | TODO |  |
+| Turn Caps Lock on in the greeter | "Caps Lock is on" shows under the password field | TODO |  |
+| Turn Caps Lock off | The notice disappears | TODO |  |
+| With Caps Lock on, confirm a wrong password | The login error shows, not the Caps Lock notice | TODO |  |

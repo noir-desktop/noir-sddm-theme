@@ -64,6 +64,8 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             busy: loginController.busy
             errorText: loginController.errorText
+            // qmllint disable unqualified
+            capsLock: typeof keyboard !== "undefined" && keyboard.capsLock === true
             nextTabItem: sessionPill
             prevTabItem: powerBar.lastButton ? powerBar.lastButton : sessionPill
             onAccepted: function(typed) {
