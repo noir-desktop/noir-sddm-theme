@@ -6,6 +6,15 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
 
+## [0.4.0](https://github.com/noir-desktop/noir-sddm-theme/compare/v0.3.0...v0.4.0) (2026-12-19)
+
+
+### Features
+
+* **caps-lock:** add status line rule with tests ([76b19e5](https://github.com/noir-desktop/noir-sddm-theme/commit/76b19e50190a8c9b1c26b619b221d1aba8a4785d))
+* **caps-lock:** show Caps Lock notice in the password field ([4c95cb5](https://github.com/noir-desktop/noir-sddm-theme/commit/4c95cb5025402a9975fe5084c47ecb2484333ef5))
+* **caps-lock:** wire keyboard caps lock and document manual checks ([56d585c](https://github.com/noir-desktop/noir-sddm-theme/commit/56d585c33cccfba9241d95ae15c1d5c4ab775589))
+
 ## [0.3.0](https://github.com/noir-desktop/noir-sddm-theme/compare/v0.2.0...v0.3.0) (2026-12-19)
 
 
