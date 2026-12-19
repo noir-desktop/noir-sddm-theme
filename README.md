@@ -2,7 +2,7 @@
 
 A dark, minimal SDDM login theme in QML that matches the Noir Desktop lock screen.
 
-> **Status: alpha.** The installer and the greeter pass their automated tests, and the maintainer has used it as the daily login since 2026-12-17. The step-by-step results in [docs/real-login-manual-test.md](docs/real-login-manual-test.md) are not filled in yet. Keep a TTY open when you try it.
+> **Status: alpha.** The installer and the greeter pass their automated tests, and the maintainer has used it as the daily login since 2026-12-17. The real-login checklist in [docs/real-login-manual-test.md](docs/real-login-manual-test.md) is mostly done: every real-login check passed except a few that are still untested (fade and Caps Lock). Keep a TTY open when you try it.
 
 ![noir-sddm-theme running: a dark wallpaper, large clock, date, avatar, name, password field, session pill and three power buttons](docs/screenshot.png)
 
