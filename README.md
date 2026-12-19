@@ -49,6 +49,7 @@ You configure the theme in `theme.conf` inside the installed folder. The install
 | --- | --- | --- |
 | `Background` | `random` | `random` picks one image from `Backgrounds` at every start. A file name, such as `noir-waves.png`, always shows that file. |
 | `Backgrounds` | the nine bundled files | Comma-separated list of images the theme may pick. They must live in the theme's `Backgrounds` folder. |
+| `Animations` | `true` | `false` turns every theme animation off, including the entry fade. The greeter does not read the system motion preference. |
 
 An image that does not load falls back to a solid `#0B0B0C`. To pin a wallpaper without editing the shipped file, create `theme.conf.user` next to `theme.conf`:
 
