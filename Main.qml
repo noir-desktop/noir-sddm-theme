@@ -1,6 +1,8 @@
+import QtQml
 import QtQuick
 import QtQuick.Window
 import "Components"
+import "Components/animations.js" as AnimLogic
 import "Components/screen.js" as ScreenLogic
 import "Components/sessions.js" as SessionLogic
 import "Components/wallpaper.js" as Wallpaper
@@ -8,6 +10,19 @@ import "Components/wallpaper.js" as Wallpaper
 Rectangle {
     id: root
     color: Theme.background
+
+    Binding {
+        target: Theme
+        property: "animations"
+        // qmllint disable unqualified
+        value: AnimLogic.animationsEnabled(config.Animations)
+    }
+
+    EntryFade {
+        target: root
+        enabled: Theme.animations
+        duration: Theme.enterDuration
+    }
 
     // qmllint disable unqualified
     readonly property string backgroundName: Wallpaper.pickWallpaper(Wallpaper.parseList(config.Backgrounds), config.Background, Math.random())

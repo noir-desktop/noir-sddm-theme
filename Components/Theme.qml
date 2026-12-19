@@ -1,8 +1,14 @@
 pragma Singleton
 import QtQuick
+import "animations.js" as AnimLogic
 import "ui" as Ui
 
 Item {
+    // Set from theme.conf by a Binding in Main.qml; false turns every
+    // theme animation off. Defaults to true (fail open).
+    property bool animations: true
+    property int enterDuration: AnimLogic.enterDuration(animations)
+
     // Palette (Terminal Noir, from the noir-ui Theme singleton)
     readonly property color background: Ui.Theme.background
     readonly property color surface: Ui.Theme.elevated
