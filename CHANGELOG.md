@@ -6,6 +6,14 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
 
+## [0.3.0](https://github.com/noir-desktop/noir-sddm-theme/compare/v0.2.0...v0.3.0) (2026-12-19)
+
+
+### Features
+
+* **animations:** add Animations value rule with tests ([0e6107c](https://github.com/noir-desktop/noir-sddm-theme/commit/0e6107c30a9e69cf0e972eae6a1676ac73c1adc5))
+* **animations:** fade the greeter in over 300 ms ([e0d6417](https://github.com/noir-desktop/noir-sddm-theme/commit/e0d6417156af75ecd72d5b50d1be0135f3aae624))
+
 ## [Unreleased]
 
 ## [0.2.0] - 2026-12-17
