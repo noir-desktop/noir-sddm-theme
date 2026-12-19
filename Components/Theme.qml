@@ -18,6 +18,7 @@ Item {
     readonly property color mutedForeground: Ui.Theme.mutedForeground
     readonly property color faintForeground: Ui.Theme.faintForeground
     readonly property color error: Ui.Theme.destructive
+    readonly property color warning: Ui.Theme.warning
 
     // Typography
     readonly property string fontFamily: "Inter"

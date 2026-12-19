@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import "status.js" as StatusLogic
 import "submit.js" as SubmitLogic
 import "ui" as Ui
 
@@ -12,11 +13,13 @@ Item {
 
     property bool busy: false
     property string errorText: ""
+    property bool capsLock: false
     property alias text: field.text
     property alias inputItem: field
     property Item nextTabItem: null
     property Item prevTabItem: null
     readonly property alias errorLineItem: errorLine
+    readonly property alias statusTextItem: statusText
     readonly property bool submittable: SubmitLogic.canSubmit(field.text, root.busy)
 
     function focusField() {
@@ -106,7 +109,8 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         height: 20
-        visible: root.errorText !== ""
+        readonly property var status: StatusLogic.statusLine(root.errorText, root.capsLock)
+        visible: status.kind !== "none"
 
         Row {
             anchors.centerIn: parent
@@ -116,18 +120,20 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 16
                 height: 16
-                name: "circle-alert"
-                tint: Theme.error
+                name: errorLine.status.kind === "caps" ? "chevron-up" : "circle-alert"
+                tint: errorLine.status.kind === "caps" ? Theme.warning : Theme.error
             }
 
             Text {
+                id: statusText
+                objectName: "statusText"
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.errorText
-                color: Theme.error
+                text: errorLine.status.text
+                color: errorLine.status.kind === "caps" ? Theme.warning : Theme.error
                 font.family: Theme.fontFamily
                 font.weight: 500
                 font.pixelSize: Theme.fieldSize
-                Accessible.name: root.errorText
+                Accessible.name: errorLine.status.text
             }
         }
     }
