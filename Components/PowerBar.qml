@@ -1,5 +1,6 @@
 import QtQuick
 import "power.js" as Power
+import "ui" as Ui
 
 Row {
     id: root
@@ -55,18 +56,15 @@ Row {
         model: root.actions
         onItemAdded: root.updateEdgeButtons()
         onItemRemoved: root.updateEdgeButtons()
-        delegate: PowerButton {
+        delegate: Ui.Button {
             objectName: "power-" + modelData.id
+            variant: "ghost"
             iconName: modelData.icon
-            label: modelData.label
+            accessibleName: modelData.label
             enabled: modelData.enabled
             KeyNavigation.tab: index === root.lastEnabledIndex ? root.nextTabItem : null
             KeyNavigation.backtab: index === root.firstEnabledIndex ? root.prevTabItem : null
-            onClicked: {
-                if (modelData.enabled) {
-                    root.trigger(modelData.id)
-                }
-            }
+            onClicked: root.trigger(modelData.id)
         }
     }
 }

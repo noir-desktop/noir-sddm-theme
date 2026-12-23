@@ -39,7 +39,7 @@ Item {
         }
     }
 
-    TextField {
+    Ui.TextField {
         id: field
         objectName: "passwordInput"
         anchors.top: parent.top
@@ -49,56 +49,30 @@ Item {
         KeyNavigation.tab: root.nextTabItem
         KeyNavigation.backtab: root.prevTabItem
         enabled: !root.busy
+        error: root.errorText !== ""
         echoMode: TextInput.Password
         placeholderText: "Password"
-        placeholderTextColor: Theme.mutedForeground
-        color: Theme.foreground
         font.family: Theme.fontFamily
         font.weight: 400
         font.pixelSize: Theme.fieldSize
         leftPadding: 20
         rightPadding: 46
-        verticalAlignment: TextInput.AlignVCenter
         Accessible.name: "Password"
         onAccepted: root.submit()
-
-        background: Rectangle {
-            radius: height / 2
-            color: Theme.surface
-            border.width: 1
-            border.color: root.errorText !== "" ? Theme.error : (field.activeFocus ? Theme.primary : Theme.border)
-        }
     }
 
-    Button {
+    Ui.Button {
         id: submit
-        width: 32
-        height: 32
+        size: "md"
+        variant: "primary"
         anchors.right: parent.right
         anchors.rightMargin: 6
         anchors.verticalCenter: field.verticalCenter
         focusPolicy: Qt.NoFocus
         enabled: root.submittable
-        opacity: enabled && hovered ? 0.85 : 1.0
-        Accessible.name: "Sign in"
+        iconName: "arrow-right"
+        accessibleName: "Sign in"
         onClicked: root.submit()
-
-        background: Rectangle {
-            radius: width / 2
-            color: !submit.enabled ? Theme.border : Theme.primary
-            border.width: submit.visualFocus ? 2 : 0
-            border.color: Theme.foreground
-        }
-
-        contentItem: Item {
-            Ui.Icon {
-                anchors.centerIn: parent
-                width: 16
-                height: 16
-                name: "arrow-right"
-                tint: !submit.enabled ? Theme.faintForeground : Theme.background
-            }
-        }
     }
 
     Item {

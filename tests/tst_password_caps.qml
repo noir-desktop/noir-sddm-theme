@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../Components"
+import "../vendor/noir-ui/qml" as NoirUi
 
 TestCase {
     name: "PasswordCaps"
@@ -47,7 +48,7 @@ TestCase {
         var field = fieldFactory.createObject(null, { capsLock: true })
         verify(field !== null)
         verify(field.inputItem !== null)
-        compare(field.inputItem.background.border.color, Theme.border)
+        compare(field.inputItem.background.border.color, NoirUi.Theme.outline)
         field.destroy()
     }
 }

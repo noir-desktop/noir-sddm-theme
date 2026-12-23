@@ -124,10 +124,10 @@ TestCase {
         compare(off.Accessible.name, "Power off")
         compare(reboot.Accessible.name, "Restart")
         compare(suspend.Accessible.name, "Suspend")
-        compare(off.width, 36)
-        compare(off.height, 36)
-        compare(reboot.width, 36)
-        compare(suspend.width, 36)
+        compare(off.width, 28)
+        compare(off.height, 28)
+        compare(reboot.width, 28)
+        compare(suspend.width, 28)
         win.destroy()
     }
 

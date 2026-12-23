@@ -5,7 +5,7 @@ import "ui" as Ui
 Item {
     id: root
     height: 44
-    width: Math.max(140, 16 + labelMetrics.width + 8 + 16 + 16)
+    width: Math.max(140, trigger.implicitWidth)
     activeFocusOnTab: true
 
     // qmllint disable unqualified
@@ -31,8 +31,8 @@ Item {
         return SessionLogic.sessionLabel(item.entryName)
     }
     readonly property alias menuRepeater: menuRows
-    readonly property bool hovered: pillMouse.containsMouse
-    readonly property bool active: root.expanded || pillMouse.pressed
+    readonly property bool hovered: trigger.hovered
+    readonly property bool active: root.expanded || trigger.pressed
 
     Accessible.role: Accessible.Button
     Accessible.name: "Session: " + root.currentLabel
@@ -100,12 +100,14 @@ Item {
         }
     }
 
-    TextMetrics {
-        id: labelMetrics
-        font.family: Theme.fontFamily
-        font.weight: 500
-        font.pixelSize: Theme.labelSize
-        text: root.currentLabel
+    Ui.Button {
+        id: trigger
+        anchors.fill: parent
+        focusPolicy: Qt.NoFocus
+        label: root.currentLabel
+        iconName: "chevron-down"
+        accessibleName: "Session: " + root.currentLabel
+        onClicked: root.toggle()
     }
 
     Repeater {
@@ -117,44 +119,6 @@ Item {
         }
     }
 
-    Rectangle {
-        id: pill
-        anchors.fill: parent
-        radius: height / 2
-        color: root.active || root.hovered ? Theme.border : Theme.surface
-        border.width: 1
-        border.color: Theme.border
-
-        Row {
-            anchors.centerIn: parent
-            spacing: 8
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.currentLabel
-                color: Theme.foreground
-                font.family: Theme.fontFamily
-                font.weight: 500
-                font.pixelSize: Theme.labelSize
-            }
-
-            Ui.Icon {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 16
-                height: 16
-                name: "chevron-down"
-                tint: Theme.mutedForeground
-                rotation: root.expanded ? 180 : 0
-            }
-        }
-
-        MouseArea {
-            id: pillMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            onClicked: root.toggle()
-        }
-    }
 
     Rectangle {
         id: focusRing
