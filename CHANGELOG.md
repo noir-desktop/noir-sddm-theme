@@ -6,6 +6,13 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
 
+## [0.5.0](https://github.com/noir-desktop/noir-sddm-theme/compare/v0.4.0...v0.5.0) (2026-12-23)
+
+
+### Features
+
+* **ui:** use noir-ui v0.9.0 Avatar component ([b126b0c](https://github.com/noir-desktop/noir-sddm-theme/commit/b126b0c7b903860b7c7f2b4120f8a24d96063c6b))
+
 ## [0.4.0](https://github.com/noir-desktop/noir-sddm-theme/compare/v0.3.0...v0.4.0) (2026-12-19)
 
 
