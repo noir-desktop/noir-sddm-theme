@@ -1,5 +1,4 @@
 import QtQuick
-import Qt5Compat.GraphicalEffects
 import "avatar.js" as AvatarLogic
 import "sessions.js" as SessionLogic
 import "ui" as Ui
@@ -38,50 +37,20 @@ Column {
         }
     }
 
-    Item {
-        id: circle
+    Ui.Avatar {
         anchors.horizontalCenter: parent.horizontalCenter
-        width: Theme.avatarSize
-        height: Theme.avatarSize
-
-        Rectangle {
-            id: background
-            anchors.fill: parent
-            radius: width / 2
-            color: Theme.surface
-            border.width: 1
-            border.color: Theme.border
-        }
-
-        Ui.Icon {
-            id: fallback
-            anchors.centerIn: parent
-            width: 64
-            height: 64
-            name: "user"
-            tint: Theme.mutedForeground
-            visible: root.candidates[root.candidateIndex] === ""
-        }
-
-        Image {
-            id: photo
-            anchors.fill: parent
-            source: root.candidates[root.candidateIndex]
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            visible: false
-            onStatusChanged: {
-                if (status === Image.Error && root.candidateIndex < root.candidates.length - 1) {
-                    root.candidateIndex += 1
-                }
+        size: Theme.avatarSize
+        source: root.candidates[root.candidateIndex]
+        fallbackIcon: "user"
+        fallbackPixelSize: 64
+        fallbackBackground: Theme.surface
+        borderWidth: 2
+        borderColor: Theme.primary
+        cache: true
+        onImageError: {
+            if (root.candidateIndex < root.candidates.length - 1) {
+                root.candidateIndex += 1
             }
-        }
-
-        OpacityMask {
-            anchors.fill: parent
-            source: photo
-            maskSource: background
-            visible: photo.status === Image.Ready
         }
     }
 
