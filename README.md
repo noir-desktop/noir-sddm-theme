@@ -25,7 +25,7 @@ It targets the [Noir Desktop](https://github.com/noir-desktop) setup with SDDM 0
 
 ## Install
 
-Requires SDDM 0.21 with the Qt 6 greeter and `bash` 4 or newer. For `--background`, it also needs the `magick` binary from ImageMagick (the `imagemagick` package on Arch). **First open a second TTY with `Ctrl+Alt+F3` and log in there**, so you can recover (see [Recovery](#recovery)).
+Requires SDDM 0.21 with the Qt 6 greeter and `bash` 4 or newer. For `--background`, it also needs the `magick` binary from ImageMagick (the `imagemagick` package on Arch). **First open a second TTY with `Ctrl+Alt+F3` and log in there**, so you can recover (see [Recovery](docs/recovery.md)).
 
 ```bash
 git clone --recurse-submodules https://github.com/noir-desktop/noir-sddm-theme
@@ -58,43 +58,11 @@ An image that does not load falls back to a solid `#0B0B0C`. To pin a wallpaper 
 Background=noir-honeycomb.png
 ```
 
-### Your own background
-
-```bash
-sudo ./install.sh --background ~/Pictures/wall.png
-```
-
-The installer fits the image inside 3840x2160 and flattens transparency over `#0B0B0C`. It strips metadata and pins the file in `theme.conf.user`. A large PNG becomes a JPEG to stay within 1 MB. When not even quality 60 fits, the installer fails with code 1 and installs nothing. To return to the random pick, delete the installed `theme.conf.user` or set `Background=random` in it. A later `--background` only replaces the `Background=` line and keeps the other keys.
-
-### Installer flags
-
-| Flag | Default | Effect |
-| --- | --- | --- |
-| `--background <image>` | none | Install the image as the fixed background, as above |
-| `--dry-run`, `-n` | off | Print what would change and change nothing |
-| `--destdir <dir>` | none (real `/`) | Prepend `dir` to both destinations, for packaging and tests |
-| `--max-bytes <n>` | 1048576 | Largest background file in bytes |
-| `--help`, `-h` | off | Print the help and exit |
-| `--version`, `-V` | off | Print the theme version and exit |
-
-Exit codes: 0 for success, 1 for a failed operation, 2 for a usage error.
-
-[noir-wallpaper-gen](https://github.com/noir-desktop/noir-wallpaper-gen) generates the nine wallpapers in the Terminal Noir palette. See [Backgrounds/README.md](Backgrounds/README.md) for the commands. The theme fills the screen with `PreserveAspectCrop`, so any proportion works. Each wallpaper keeps a calm, empty area in the middle, so the text stays readable.
-
-On a multi-monitor setup, only the primary monitor shows the login column. The other monitors show the background.
+To use your own image, run `sudo ./install.sh --background ~/Pictures/wall.png`. [docs/installer.md](docs/installer.md) covers that, every installer flag and the multi-monitor behavior.
 
 ## Recovery
 
-If the greeter does not appear or you cannot log in:
-
-1. Press `Ctrl+Alt+F3` and log in on the TTY.
-2. Find the file that sets the theme with `grep -rn Current /etc/sddm.conf /etc/sddm.conf.d`.
-3. Change `Current=` back to your previous theme, for example `sddm-astronaut-theme`.
-4. Restart SDDM with `sudo systemctl restart sddm`.
-
-The installer keeps a copy of the first file it changes as `theme.conf.bak`, next to the changed file, created only the first time. It also warns on stderr when another SDDM file sets `Current=` to something else, since that file may win over the new setting.
-
-How SDDM behaves with a broken theme is not verified here, so keep the TTY open until the theme has logged you in once.
+If the greeter does not appear or you cannot log in, press `Ctrl+Alt+F3`, log in on the TTY, and set `Current=` back to your previous theme. The steps, and what the installer keeps for you, are in [docs/recovery.md](docs/recovery.md).
 
 ## Security
 
@@ -115,17 +83,7 @@ The installer (runs once):
 
 ## Development
 
-The tests need Qt 6 (`qmltestrunner` and `qmllint` live in `/usr/lib/qt6/bin`):
-
-```bash
-QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests
-python3 -m unittest tests/test_contrast.py
-python3 tests/check_contrast.py
-```
-
-The palette, the Lucide icons and the shared QML core come from the [`noir-ui`](https://github.com/noir-desktop/noir-ui) submodule at `vendor/noir-ui` (pinned at `v0.5.0`, read through the `Components/ui` symlink, with icons in `Components/ui/icons`). To bump it, check out the new tag inside `vendor/noir-ui` and commit the changed gitlink. A clone without `--recurse-submodules` leaves a dangling symlink; run `git submodule update --init` in that case, or the installer exits 1.
-
-`tests/render.sh <file.png>` renders the greeter in `--test-mode` on a Wayland session and saves a screenshot. `tests/render_all.sh` renders every wallpaper and checks that they differ. `tests/check_contrast.py` checks that the text keeps a 4.5:1 contrast over all nine wallpapers. Real login, session and power checks cannot run in test mode, so they live in [docs/real-login-manual-test.md](docs/real-login-manual-test.md).
+Run the tests with `QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests`. The full list, the render scripts and the noir-ui submodule are in [docs/development.md](docs/development.md).
 
 ## Contributing
 
